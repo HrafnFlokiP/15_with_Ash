@@ -275,7 +275,7 @@ class MazeHazeGame extends MiniGame {
         // Give the player a moment to read the message, then open the score page.
         // The state check skips this if they pressed R in the meantime.
         this.winTimer = setTimeout(() => {
-            if (this.state === 'won') openScorePageWithResult(this.points);
+            if (this.state === 'won') finishMinigame(this.points); // index.js: on to the next minigame
         }, MAZE_WIN_DELAY_MS);
     }
 

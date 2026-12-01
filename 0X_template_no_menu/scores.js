@@ -13,7 +13,7 @@
 //
 // THE FLOW
 //
-//   1. The player wins Maze Haze      -> maze.js calls openScorePageWithResult(points)
+//   1. The run ends (all minigames)   -> Save score on page 8 calls openScorePageWithResult(points)
 //   2. Page 7 slides in               -> the player types a name and presses Save
 //   3. ScoreStore.submit()            -> writes { name, points, timestamp } to Firestore
 //   4. Firestore tells every browser  -> the leaderboard redraws by itself ("live")
@@ -41,14 +41,14 @@
 //                         && request.resource.data.name.size() <= 12
 //                         && request.resource.data.points is int
 //                         && request.resource.data.points >= 0
-//                         && request.resource.data.points <= 5000
+//                         && request.resource.data.points <= 7500
 //                         && request.resource.data.timestamp == request.time;
 //           allow update, delete: if false;
 //         }
 //       }
 //     }
 //
-//   (12 = SCORE_NAME_MAX_LENGTH and 5000 = MAZE_MAX_POINTS in maze.js.)
+//   (12 = SCORE_NAME_MAX_LENGTH and 7500 = the best run, see isValidScore() below.)
 // =============================================================================
 
 
@@ -76,8 +76,12 @@ function cleanPlayerName(rawName) {
 }
 
 // A score is valid if it is a whole number between 0 and the best possible score.
+// The best possible run = all three minigames added up.
 function isValidScore(points) {
-    return Number.isInteger(points) && points >= 0 && points <= MAZE_MAX_POINTS;
+    const bestRun = MAZE_MAX_POINTS                              // maze.js
+        + HOLES_AMOUNT * FILL_HOLES_POINTS_PER_HOLE              // fillholes.js
+        + SEB_COUNT * SEB_POINTS_PER_KILL;                       // SebShooter.js
+    return Number.isInteger(points) && points >= 0 && points <= bestRun;
 }
 
 
@@ -212,7 +216,7 @@ class ScorePage {
         this.lastSavedId = null;
 
         this.page.classList.add('has-result');
-        this.summary.textContent = `You escaped with ${points} points! Add your name to the board:`;
+        this.summary.textContent = `You finished with ${points} points! Add your name to the board:`;
         this.setStatus('');
         this.setButtonLabel(this.saveButton, 'Save');
         this.setButtonLabel(this.playButton, 'Play again');
@@ -227,7 +231,7 @@ class ScorePage {
         this.page.classList.remove('has-result');
         this.summary.textContent = 'The best escapes so far:';
         this.setStatus('');
-        this.setButtonLabel(this.playButton, 'Play Maze');
+        this.setButtonLabel(this.playButton, 'Play');
         this.renderList(this.latestScores);
     }
 
@@ -284,8 +288,7 @@ class ScorePage {
     // ---- navigation -----------------------------------------------------------
 
     playAgain() {
-        if (mazeGame) mazeGame.restart(); // mazeGame is created in maze.js
-        shiftPage('#page4');
+        startRun(); // index.js: a new shuffled run of all the minigames
     }
 
     // ---- drawing the page -------------------------------------------------------

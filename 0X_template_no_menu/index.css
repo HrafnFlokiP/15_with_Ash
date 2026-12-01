@@ -171,6 +171,31 @@ body,
     display: block;
 }
 
+#page6 {
+    background: peachpuff;
+}
+
+#page6 .drawings {
+    align-items: center;
+    justify-content: center;
+}
+
+#SebShooter {
+    width: min(100vh, 100vw);
+    height: min(100vh, 100vw);
+    background: peachpuff;
+}
+
+.seb-shots {
+    position: absolute;
+    top: 18px;
+    right: 32px;
+    z-index: 2;
+    font-size: 34px;
+    line-height: 1;
+    margin: 0;
+}
+
 
 /* ----- 5. Options page (page 3) ------------------------------------------------ */
 

@@ -101,7 +101,10 @@
 
         <!-- Page 6: Seb shooter -->
         <div class="page" id="page6" title="ShootingBall">
-            <h1 id="shotsH">6 shots</h1>
+            <div class="drawings">
+                <canvas id="SebShooter" width="1000" height="1000"></canvas>
+            </div>
+            <h1 id="shotsH" class="seb-shots">6 shots</h1>
         </div>
 
         <!-- Page 7: high scores (scores.js).
@@ -125,6 +128,17 @@
 
                 <div class="drawings">
                     <canvas id="scoreNavCanvas" width="400" height="90"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 8: final screen after the last minigame (openFinalPage() in index.js) -->
+        <div class="page" id="page8">
+            <div class="scores">
+                <h1>Finished! &#127881;</h1>
+                <p id="finalScore" class="scores-intro"></p>
+                <div class="drawings">
+                    <canvas id="finalCanvas" width="400" height="90"></canvas>
                 </div>
             </div>
         </div>
