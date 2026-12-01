@@ -5,46 +5,46 @@
       "id": "mvf1jo684229yg",
       "name": "setup",
       "type": "js",
-      "code": "function setup() {\r\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\r\n\r\n    // Start on the splash screen, then slide to the menu after a short moment.\r\n    currentPage = '#page2';\r\n    setTimeout(() => shiftPage('#page1'), 250);\r\n\r\n    // Main menu buttons.\r\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\r\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\r\n        shiftPage('#page6');\r\n    }, 75, 50, 250, 110);\r\n\r\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\r\n        shiftPage('#page3');\r\n    }, 125, 180, 150, 70);\r\n\r\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\r\n        openScoreBoard(); // scores.js\r\n    }, 125, 275, 150, 70);\r\n\r\n    // Back button on the options page.\r\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\r\n        shiftPage('#page1');\r\n    }, 125, 50, 150, 90);\r\n\r\n    // Set up each part of the game.\r\n    setupOptions();\r\n    setupFillHoles();\r\n    Sebsetup();\r\n    setupMazeHaze();\r\n    setupScores();\r\n}\r",
+      "code": "function setup() {\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\n\n    // Start on the splash screen, then slide to the menu after a short moment.\n    currentPage = '#page2';\n    setTimeout(() => shiftPage('#page1'), 250);\n\n    rowOfGames = ['4','5','6']\n\n    // Main menu buttons.\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\n        shiftPage('#page4');\n    }, 75, 50, 250, 110);\n\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\n        shiftPage('#page3');\n    }, 125, 180, 150, 70);\n\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\n        openScoreBoard(); // scores.js\n    }, 125, 275, 150, 70);\n\n    // Back button on the options page.\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\n        shiftPage('#page1');\n    }, 125, 50, 150, 90);\n\n    // Set up each part of the game.\n    setupOptions();\n    setupFillHoles();\n    Sebsetup();\n    setupMazeHaze();\n    setupScores();\n}",
       "description": "Extracted function from file",
       "createdAt": 1792401452576,
-      "updatedAt": 1796124654753
+      "updatedAt": 1796128920731
     },
     {
       "id": "mvf2u4n2dt1xin",
       "name": ".page",
       "type": "css",
-      "code": ".page {\r\n    width: 100vw;\r\n    height: 100vh;\r\n    overflow: hidden;\r\n    top: 0;\r\n    /*visibility: hidden;\r\n     grid layout */\r\n    display: absolute;\r\n    place-items: center;\r\n    position: absolute;\r\n    left: 0;\r\n    pointer-events: none;\r\n    transform: translateY(-100%);\r\n    transition: transform 1s ease-in-out;\r\n}\r",
+      "code": ".page {\n    position: absolute;\n    top: 0;\n    left: 0;\n    width: 100vw;\n    height: 100vh;\n    overflow: hidden;\n    place-items: center;\n    pointer-events: none;            /* hidden pages must not catch clicks */\n    transform: translateY(-100%);\n    transition: transform 1s ease-in-out;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1792403620094,
-      "updatedAt": 1795594226594
+      "updatedAt": 1796126404746
     },
     {
       "id": "mvf2u4nobs4m0s",
       "name": ".page.show",
       "type": "css",
-      "code": ".page.show {\r\n    /*visibility: visible;*/\r\n    pointer-events: auto;\r\n    transform: translateY(0);\r\n}\r",
+      "code": ".page.show {\n    pointer-events: auto;\n    transform: translateY(0);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1792403620116,
-      "updatedAt": 1795594226626
+      "updatedAt": 1796126404797
     },
     {
       "id": "mvf2u4obhvjlxp",
       "name": ".drawings",
       "type": "css",
-      "code": ".drawings {\r\n    display: flex;\r\n    gap: 1rem;\r\n}\r",
+      "code": ".drawings {\n    display: flex;\n    gap: 1rem;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1792403620139,
-      "updatedAt": 1795594226663
+      "updatedAt": 1796126404837
     },
     {
       "id": "mvf2u4p1uplvyw",
       "name": ".page h1",
       "type": "css",
-      "code": ".page h1 {\r\n    font-family: \"Cabin Sketch\";\r\n    font-size:150px;\r\n    text-align: center;\r\n    line-height: 90px;\r\n    margin-bottom:10rem;\r\n}\r",
+      "code": ".page h1 {\n    font-family: \"Cabin Sketch\";\n    font-size: 150px;\n    text-align: center;\n    line-height: 90px;\n    margin-bottom: 10rem;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1792403620165,
-      "updatedAt": 1795594226701
+      "updatedAt": 1796126404878
     },
     {
       "id": "mvf2vizd69w6tw",
@@ -59,10 +59,10 @@
       "id": "mvghqc4q45pdgb",
       "name": "SketchButton",
       "type": "js",
-      "code": "class SketchButton {\r\n    constructor(canvasId, label, hoverFill, onClick, x, y, width = 200, height = 100) {\r\n        this.canvas = document.getElementById(canvasId);\r\n        if (!this.canvas) {\r\n            throw new Error(`Canvas \"${canvasId}\" was not found.`);\r\n        }\r\n\r\n        if (typeof onClick !== 'function') {\r\n            throw new TypeError('SketchButton onClick must be a function.');\r\n        }\r\n        if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {\r\n            throw new RangeError('SketchButton position and dimensions must be finite, with positive width and height.');\r\n        }\r\n\r\n        this.context = this.canvas.getContext('2d');\r\n        if (!this.context) {\r\n            throw new Error(`Canvas \"${canvasId}\" does not support 2D drawing.`);\r\n        }\r\n\r\n        this.roughCanvas = rough.canvas(this.canvas);\r\n        this.label = label;\r\n        this.hoverFill = hoverFill;\r\n        this.onClick = onClick;\r\n        this.bounds = { x, y, width, height };\r\n        this.hovered = false;\r\n\r\n        let buttons = buttonsByCanvas.get(this.canvas);\r\n        if (!buttons) {\r\n            buttons = [];\r\n            buttonsByCanvas.set(this.canvas, buttons);\r\n            this.canvas.addEventListener('mousemove', event => this.handleMouseMove(event));\r\n            this.canvas.addEventListener('mouseleave', () => this.handleMouseLeave());\r\n            this.canvas.addEventListener('click', event => {\r\n                const target = [...buttons].reverse().find(button => button.contains(event));\r\n                if (target) target.onClick();\r\n            });\r\n        }\r\n        buttons.push(this);\r\n\r\n        this.draw();\r\n    }\r\n\r\n    contains(event) {\r\n        const rect = this.canvas.getBoundingClientRect();\r\n        if (!rect.width || !rect.height) return false;\r\n\r\n        const x = (event.clientX - rect.left) * this.canvas.width / rect.width;\r\n        const y = (event.clientY - rect.top) * this.canvas.height / rect.height;\r\n        const { x: left, y: top, width, height } = this.bounds;\r\n\r\n        return x >= left && x <= left + width &&\r\n            y >= top && y <= top + height;\r\n    }\r\n\r\n    handleMouseMove(event) {\r\n        let changed = false;\r\n        let hoveredButton = false;\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            const hovered = button.contains(event);\r\n            if (hovered) hoveredButton = true;\r\n            if (button.hovered !== hovered) {\r\n                button.hovered = hovered;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = hoveredButton ? 'pointer' : 'default';\r\n        if (changed) this.draw();\r\n    }\r\n\r\n    handleMouseLeave() {\r\n        let changed = false;\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            if (button.hovered) {\r\n                button.hovered = false;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = 'default';\r\n        if (changed) this.draw();\r\n    }\r\n\r\n    draw() {\r\n        const context = this.context;\r\n        context.clearRect(0, 0, this.canvas.width, this.canvas.height);\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            button.drawButton();\r\n        }\r\n    }\r\n\r\n    drawButton() {\r\n        const { x, y, width, height } = this.bounds;\r\n        const { context } = this;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: this.hovered ? this.hoverFill : 'pink',\r\n            fillStyle: this.hovered ? 'cross-hatch' : 'hachure'\r\n        });\r\n\r\n        context.font = '16px \"Cabin Sketch\", cursive, sans-serif';\r\n        context.fillStyle = '#000000';\r\n        context.textAlign = 'center';\r\n        context.textBaseline = 'middle';\r\n        context.fillText(this.label, x + width / 2, y + height / 2);\r\n    }\r\n}\r",
+      "code": "class SketchButton extends RectItem {\r\n    static layer = 2;\r\n\r\n    constructor(canvasId, label, hoverFill, onClick, x, y, width = 200, height = 100) {\r\n        if (typeof onClick !== 'function') {\r\n            throw new TypeError('SketchButton onClick must be a function.');\r\n        }\r\n        super(canvasId, x, y, width, height, 'SketchButton');\r\n        this.label = label;\r\n        this.hoverFill = hoverFill;\r\n        this.onClick = onClick;\r\n        this.redraw();\r\n    }\r\n\r\n    bindEvents() {\r\n        super.bindEvents();\r\n        this.canvas.addEventListener('click', event => {\r\n            const target = this.topItemAt(event);\r\n            if (target) target.onClick();\r\n        });\r\n    }\r\n\r\n    paint() {\r\n        this.drawButton();\r\n    }\r\n\r\n    drawButton() {\r\n        const { x, y, width, height } = this.bounds;\r\n        const { context } = this;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: this.hovered ? this.hoverFill : 'pink',\r\n            fillStyle: this.hovered ? 'cross-hatch' : 'hachure'\r\n        });\r\n\r\n        context.font = '16px \"Cabin Sketch\", cursive, sans-serif';\r\n        context.fillStyle = '#000000';\r\n        context.textAlign = 'center';\r\n        context.textBaseline = 'middle';\r\n        context.fillText(this.label, x + width / 2, y + height / 2);\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1792489103594,
-      "updatedAt": 1796124000667
+      "updatedAt": 1796126882373
     },
     {
       "id": "mvgibtsuhg0p1q",
@@ -458,7 +458,7 @@
       "code": "class Block extends RectItem {\r\n    static layer = 1;\r\n\r\n    constructor(canvasId, color, x, y, width = 200, height = 100, style = 'hachure') {\r\n        super(canvasId, x, y, width, height, 'Block');\r\n        this.color = color;\r\n        this.style = style;\r\n        this.seed = Math.floor(Math.random() * 2 ** 31); // keeps the sketchy look stable between redraws\r\n        this.redraw();\r\n    }\r\n\r\n    bindEvents() {} // blocks are not interactive\r\n\r\n    paint() {\r\n        const { x, y, width, height } = this.bounds;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: this.color,\r\n            fillStyle: this.style,\r\n            seed: this.seed\r\n        });\r\n    }\r\n\r\n    resolveCollision(baller, previousX, previousY) {\r\n        const { x, y, width, height } = this.bounds;\r\n        const radius = baller.diameter / 2;\r\n        const closestX = Math.max(x, Math.min(baller.start_x, x + width));\r\n        const closestY = Math.max(y, Math.min(baller.start_y, y + height));\r\n        let normal = {\r\n            x: baller.start_x - closestX,\r\n            y: baller.start_y - closestY\r\n        };\r\n        const distance = Math.hypot(normal.x, normal.y);\r\n\r\n        if (distance >= radius) return;\r\n\r\n        if (distance > 0) {\r\n            normal.x /= distance;\r\n            normal.y /= distance;\r\n            this.pushBallerOut(baller, normal, radius - distance);\r\n        } else {\r\n            normal = this.getCollisionNormal(baller, previousX, previousY);\r\n            this.positionBallerOutside(baller, normal, radius);\r\n        }\r\n\r\n        this.bounceBaller(baller, normal);\r\n    }\r\n\r\n    pushBallerOut(baller, normal, overlap) {\r\n        baller.start_x += normal.x * overlap;\r\n        baller.start_y += normal.y * overlap;\r\n    }\r\n\r\n    positionBallerOutside(baller, normal, radius) {\r\n        const { x, y, width, height } = this.bounds;\r\n        if (normal.x < 0) baller.start_x = x - radius;\r\n        if (normal.x > 0) baller.start_x = x + width + radius;\r\n        if (normal.y < 0) baller.start_y = y - radius;\r\n        if (normal.y > 0) baller.start_y = y + height + radius;\r\n    }\r\n\r\n    getCollisionNormal(baller, previousX, previousY) {\r\n        const { x, y, width, height } = this.bounds;\r\n        if (previousX <= x) return { x: -1, y: 0 };\r\n        if (previousX >= x + width) return { x: 1, y: 0 };\r\n        if (previousY <= y) return { x: 0, y: -1 };\r\n        if (previousY >= y + height) return { x: 0, y: 1 };\r\n\r\n        const distances = [\r\n            { distance: baller.start_x - (x - baller.diameter / 2), normal: { x: -1, y: 0 } },\r\n            { distance: x + width + baller.diameter / 2 - baller.start_x, normal: { x: 1, y: 0 } },\r\n            { distance: baller.start_y - (y - baller.diameter / 2), normal: { x: 0, y: -1 } },\r\n            { distance: y + height + baller.diameter / 2 - baller.start_y, normal: { x: 0, y: 1 } }\r\n        ];\r\n        return distances.reduce((nearest, candidate) =>\r\n            candidate.distance < nearest.distance ? candidate : nearest\r\n        ).normal;\r\n    }\r\n\r\n    bounceBaller(baller, normal) {\r\n        const velocityAlongNormal = baller.velocityX * normal.x + baller.velocityY * normal.y;\r\n        if (velocityAlongNormal < 0) {\r\n            const bounceStrength = (1 + baller.physics.restitution) * velocityAlongNormal;\r\n            baller.velocityX -= bounceStrength * normal.x;\r\n            baller.velocityY -= bounceStrength * normal.y;\r\n        }\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1793785930712,
-      "updatedAt": 1795595213188
+      "updatedAt": 1796126882390
     },
     {
       "id": "mw1xyw37gj0fcf",
@@ -503,7 +503,7 @@
       "code": "function getCanvasState(canvas) {\r\n    let state = canvasStates.get(canvas);\r\n    if (!state) {\r\n        state = { groups: new Map(), dragging: null, animating: false };\r\n        canvasStates.set(canvas, state);\r\n    }\r\n    return state;\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1794397316740,
-      "updatedAt": 1795595213112
+      "updatedAt": 1796126882290
     },
     {
       "id": "mwc1tytx2w1ybs",
@@ -512,7 +512,7 @@
       "code": "class CanvasItem {\r\n    static layer = 0;          // lower layers are painted first\r\n    hoverCursor = 'pointer';\r\n\r\n    constructor(canvasId, group = this.constructor.name) {\r\n        this.canvas = document.getElementById(canvasId);\r\n        if (!this.canvas) {\r\n            throw new Error(`Canvas \"${canvasId}\" was not found.`);\r\n        }\r\n        this.context = this.canvas.getContext('2d');\r\n        if (!this.context) {\r\n            throw new Error(`Canvas \"${canvasId}\" does not support 2D drawing.`);\r\n        }\r\n        this.roughCanvas = rough.canvas(this.canvas);\r\n        this.hovered = false;\r\n        this.group = group;\r\n\r\n        const state = getCanvasState(this.canvas);\r\n        let isNewGroup = false;\r\n        if (!state.groups.has(group)) {\r\n            state.groups.set(group, []);\r\n            isNewGroup = true;\r\n        }\r\n        state.groups.get(group).push(this);\r\n        if (isNewGroup) this.bindEvents();\r\n    }\r\n\r\n    // ---- registry ----\r\n    siblings() {\r\n        return getCanvasState(this.canvas).groups.get(this.group);\r\n    }\r\n\r\n    allItems() {\r\n        const items = [];\r\n        for (const list of getCanvasState(this.canvas).groups.values()) items.push(...list);\r\n        return items;\r\n    }\r\n\r\n    unregister() {\r\n        const list = this.siblings();\r\n        const index = list.indexOf(this);\r\n        if (index !== -1) list.splice(index, 1);\r\n    }\r\n\r\n    // ---- drawing ----\r\n    paint() {}\r\n    paintOverlay() {}\r\n\r\n    redraw() {\r\n        this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);\r\n        const items = this.allItems().sort((a, b) => a.constructor.layer - b.constructor.layer);\r\n        for (const item of items) item.paint();\r\n        for (const item of items) item.paintOverlay();\r\n    }\r\n\r\n    draw() {\r\n        this.redraw();\r\n    }\r\n\r\n    // ---- hit testing ----\r\n    isActive() {\r\n        return true;\r\n    }\r\n\r\n    containsPoint(x, y) {\r\n        return false;\r\n    }\r\n\r\n    canvasPoint(event) {\r\n        const rect = this.canvas.getBoundingClientRect();\r\n        return {\r\n            x: (event.clientX - rect.left) * this.canvas.width / rect.width,\r\n            y: (event.clientY - rect.top) * this.canvas.height / rect.height\r\n        };\r\n    }\r\n\r\n    contains(event) {\r\n        const rect = this.canvas.getBoundingClientRect();\r\n        if (!rect.width || !rect.height) return false;\r\n        const { x, y } = this.canvasPoint(event);\r\n        return this.containsPoint(x, y);\r\n    }\r\n\r\n    // ---- hover ----\r\n    bindEvents() {\r\n        this.canvas.addEventListener('mousemove', event => this.handleMouseMove(event));\r\n        this.canvas.addEventListener('mouseleave', () => this.handleMouseLeave());\r\n    }\r\n\r\n    // Topmost active item of this group under the mouse.\r\n    topItemAt(event) {\r\n        return [...this.siblings()].reverse().find(item => item.isActive() && item.contains(event));\r\n    }\r\n\r\n    handleMouseMove(event) {\r\n        const top = this.topItemAt(event);\r\n        let changed = false;\r\n        for (const item of this.siblings()) {\r\n            const hovered = item === top;\r\n            if (item.hovered !== hovered) {\r\n                item.hovered = hovered;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = top ? this.hoverCursor : 'default';\r\n        if (changed) this.redraw();\r\n    }\r\n\r\n    handleMouseLeave() {\r\n        let changed = false;\r\n        for (const item of this.siblings()) {\r\n            if (item.hovered) {\r\n                item.hovered = false;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = 'default';\r\n        if (changed) this.redraw();\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794397316757,
-      "updatedAt": 1795595213132
+      "updatedAt": 1796126882316
     },
     {
       "id": "mwc1tyuc615qes",
@@ -521,7 +521,7 @@
       "code": "class RectItem extends CanvasItem {\r\n    constructor(canvasId, x, y, width, height, group) {\r\n        if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {\r\n            throw new RangeError(`${new.target.name} position and dimensions must be finite, with positive width and height.`);\r\n        }\r\n        super(canvasId, group);\r\n        this.bounds = { x, y, width, height };\r\n    }\r\n\r\n    containsPoint(px, py) {\r\n        const { x, y, width, height } = this.bounds;\r\n        return px >= x && px <= x + width && py >= y && py <= y + height;\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794397316772,
-      "updatedAt": 1795595213148
+      "updatedAt": 1796126882340
     },
     {
       "id": "mwc1tyvl834lam",
@@ -530,7 +530,7 @@
       "code": "class LaunchBall extends CanvasItem {\r\n    static layer = 0;\r\n\r\n    constructor(diameter, color, drawnstyle = 'hachure', start_x = 0, start_y = 0, despawned = false, canvasId = 'FillHoles', physics) {\r\n        if (!Number.isFinite(diameter) || diameter <= 0 ||\r\n            !Number.isFinite(start_x) || !Number.isFinite(start_y)) {\r\n            throw new RangeError('Baller diameter and position must be finite, with a positive diameter.');\r\n        }\r\n        LaunchBall.validatePhysics(physics);\r\n\r\n        super(canvasId, 'LaunchBall');\r\n        this.hoverCursor = 'crosshair';\r\n        this.diameter = diameter;\r\n        this.color = color;\r\n        this.drawnstyle = drawnstyle;\r\n        this.start_x = start_x;\r\n        this.start_y = start_y;\r\n        this.despawned = despawned;\r\n        this.isStuck = false;\r\n        this.physics = { ...physics };\r\n        this.changed = false;\r\n        this.hasDragLine = false;\r\n        this.velocityX = 0;\r\n        this.velocityY = 0;\r\n        this.isMoving = false;\r\n        this.game = null; // set by MiniGame.addBall\r\n\r\n        this.redraw();\r\n    }\r\n\r\n    static validatePhysics(physics) {\r\n        const physicsValues = [\r\n            physics?.gravity,\r\n            physics?.launchSpeedPerPixel,\r\n            physics?.maximumLaunchSpeed,\r\n            physics?.restitution,\r\n            physics?.maximumFrameDelta,\r\n            physics?.collisionStepDistance\r\n        ];\r\n        if (!physicsValues.every(Number.isFinite) ||\r\n            physics.gravity < 0 ||\r\n            physics.launchSpeedPerPixel <= 0 ||\r\n            physics.maximumLaunchSpeed <= 0 ||\r\n            physics.restitution < 0 || physics.restitution > 1 ||\r\n            physics.maximumFrameDelta <= 0 ||\r\n            physics.collisionStepDistance <= 0) {\r\n            throw new RangeError('Baller physics requires finite values, positive speed and step limits, non-negative gravity, and restitution between 0 and 1.');\r\n        }\r\n    }\r\n\r\n    // ---- hooks ----\r\n    isInBlockHole(blocks) {\r\n        return false;\r\n    }\r\n\r\n    onFrame() {\r\n        if (this.game) this.game.update();\r\n    }\r\n\r\n    blocks() {\r\n        return getCanvasState(this.canvas).groups.get('Block') || [];\r\n    }\r\n\r\n    // ---- state ----\r\n    isActive() {\r\n        return !this.despawned && !this.isStuck;\r\n    }\r\n\r\n    containsPoint(px, py) {\r\n        const radius = this.diameter / 2;\r\n        const dx = px - this.start_x;\r\n        const dy = py - this.start_y;\r\n        return dx * dx + dy * dy <= radius * radius;\r\n    }\r\n\r\n    // ---- drawing ----\r\n    paint() {\r\n        if (!this.isActive()) return;\r\n        this.roughCanvas.circle(this.start_x, this.start_y, this.diameter, {\r\n            fill: this.color,\r\n            fillStyle: this.hovered || this.changed ? 'zigzag' : this.drawnstyle\r\n        });\r\n    }\r\n\r\n    paintOverlay() {\r\n        if (this.isActive() && this.hasDragLine) {\r\n            this.roughCanvas.line(\r\n                this.start_x, this.start_y, this.lineEndX, this.lineEndY,\r\n                { stroke: this.color, strokeWidth: 2 }\r\n            );\r\n        }\r\n    }\r\n\r\n    spawn() {\r\n        this.paint();\r\n    }\r\n\r\n    despawn() {\r\n        this.despawned = true;\r\n        this.redraw();\r\n    }\r\n\r\n    // ---- physics ----\r\n    update(deltaTime) {\r\n        if (!this.isMoving) return false;\r\n\r\n        const frameDelta = Math.min(deltaTime, this.physics.maximumFrameDelta);\r\n        const speed = Math.hypot(this.velocityX, this.velocityY);\r\n        const stepCount = Math.max(1, Math.ceil(\r\n            speed * frameDelta / this.physics.collisionStepDistance\r\n        ));\r\n        const stepDelta = frameDelta / stepCount;\r\n        const blocks = this.blocks();\r\n\r\n        for (let step = 0; step < stepCount; step++) {\r\n            const previousX = this.start_x;\r\n            const previousY = this.start_y;\r\n            this.applyGravity(stepDelta);\r\n            this.move(stepDelta);\r\n            this.resolveBlockCollisions(blocks, previousX, previousY);\r\n            if (this.isInBlockHole(blocks)) {\r\n                this.velocityX = 0;\r\n                this.velocityY = 0;\r\n                this.isMoving = false;\r\n                this.isStuck = true;\r\n                this.hovered = false;\r\n                this.changed = false;\r\n                this.hasDragLine = false;\r\n                return false;\r\n            }\r\n        }\r\n\r\n        if (this.isOutsideCanvas()) {\r\n            this.despawn();\r\n            this.isMoving = false;\r\n            return false;\r\n        }\r\n\r\n        return true;\r\n    }\r\n\r\n    applyGravity(deltaTime) {\r\n        this.velocityY += this.physics.gravity * deltaTime;\r\n    }\r\n\r\n    move(deltaTime) {\r\n        this.start_x += this.velocityX * deltaTime;\r\n        this.start_y += this.velocityY * deltaTime;\r\n    }\r\n\r\n    resolveBlockCollisions(blocks, previousX, previousY) {\r\n        for (const block of blocks) {\r\n            block.resolveCollision(this, previousX, previousY);\r\n        }\r\n    }\r\n\r\n    isOutsideCanvas() {\r\n        const radius = this.diameter / 2;\r\n        return this.start_x + radius < 0 ||\r\n            this.start_x - radius > this.canvas.width ||\r\n            this.start_y + radius < 0 ||\r\n            this.start_y - radius > this.canvas.height;\r\n    }\r\n\r\n    shoot(targetX, targetY) {\r\n        const directionX = targetX - this.start_x;\r\n        const directionY = targetY - this.start_y;\r\n        const distance = Math.hypot(directionX, directionY);\r\n        if (distance === 0) return;\r\n\r\n        const speed = Math.min(\r\n            distance * this.physics.launchSpeedPerPixel,\r\n            this.physics.maximumLaunchSpeed\r\n        );\r\n        this.velocityX = -directionX / distance * speed;\r\n        this.velocityY = -directionY / distance * speed;\r\n        this.isMoving = true;\r\n        this.startAnimation();\r\n    }\r\n\r\n    startAnimation() {\r\n        const state = getCanvasState(this.canvas);\r\n        if (state.animating) return;\r\n\r\n        state.animating = true;\r\n        let lastTimestamp;\r\n        const animate = timestamp => {\r\n            const deltaTime = lastTimestamp === undefined\r\n                ? 0\r\n                : (timestamp - lastTimestamp) / 1000;\r\n            lastTimestamp = timestamp;\r\n\r\n            let hasMovingBaller = false;\r\n            for (const baller of [...this.siblings()]) {\r\n                if (baller.update(deltaTime)) hasMovingBaller = true;\r\n            }\r\n            this.onFrame();\r\n            this.redraw();\r\n\r\n            if (hasMovingBaller) {\r\n                requestAnimationFrame(animate);\r\n            } else {\r\n                state.animating = false;\r\n            }\r\n        };\r\n        requestAnimationFrame(animate);\r\n    }\r\n\r\n    // ---- drag to launch ----\r\n    bindEvents() {\r\n        super.bindEvents();\r\n        this.canvas.addEventListener('mousedown', event => this.handleMouseDown(event));\r\n        window.addEventListener('mousemove', event => this.handleDragMove(event));\r\n        window.addEventListener('mouseup', event => this.handleMouseUp(event));\r\n    }\r\n\r\n    handleDragMove(event) {\r\n        const state = getCanvasState(this.canvas);\r\n        const baller = state.dragging;\r\n        if (!baller || !baller.isActive()) return;\r\n\r\n        const point = baller.canvasPoint(event);\r\n        baller.lineEndX = point.x;\r\n        baller.lineEndY = point.y;\r\n        baller.hasDragLine = true;\r\n        this.redraw();\r\n    }\r\n\r\n    handleMouseDown(event) {\r\n        if (event.button !== 0) return;\r\n\r\n        const baller = [...this.siblings()].reverse().find(candidate =>\r\n            candidate.isActive() && !candidate.isMoving && candidate.contains(event)\r\n        );\r\n        if (!baller) return;\r\n\r\n        const point = baller.canvasPoint(event);\r\n        baller.changed = true;\r\n        baller.dragStartX = point.x;\r\n        baller.dragStartY = point.y;\r\n        baller.hasDragLine = false;\r\n        getCanvasState(this.canvas).dragging = baller;\r\n        this.canvas.style.cursor = 'crosshair';\r\n        this.redraw();\r\n    }\r\n\r\n    handleMouseUp(event) {\r\n        const state = getCanvasState(this.canvas);\r\n        const baller = state.dragging;\r\n        if (!baller) return;\r\n        state.dragging = null;\r\n\r\n        if (!baller.isActive()) return;\r\n\r\n        baller.changed = false;\r\n        baller.hovered = false;\r\n        baller.hasDragLine = false;\r\n        const target = event\r\n            ? baller.canvasPoint(event)\r\n            : { x: baller.lineEndX || baller.start_x, y: baller.lineEndY || baller.start_y };\r\n        baller.shoot(target.x, target.y);\r\n        this.redraw();\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794397316817,
-      "updatedAt": 1795595213215
+      "updatedAt": 1796126882405
     },
     {
       "id": "mwc1tyvzyyzwcd",
@@ -539,7 +539,7 @@
       "code": "class MiniGame {\r\n    constructor(canvasId) {\r\n        this.canvasId = canvasId;\r\n        this.balls = [];\r\n        this.setup();\r\n    }\r\n\r\n    setup() {}\r\n    update() {}\r\n\r\n    addBlock(color, x, y, width, height, style) {\r\n        return new Block(this.canvasId, color, x, y, width, height, style);\r\n    }\r\n\r\n    clearBlocks() {\r\n        const blocks = getCanvasState(document.getElementById(this.canvasId)).groups.get('Block') || [];\r\n        blocks.length = 0;\r\n    }\r\n\r\n    addBall(ball) {\r\n        ball.game = this;\r\n        this.balls.push(ball);\r\n        return ball;\r\n    }\r\n\r\n    removeBall(ball) {\r\n        const index = this.balls.indexOf(ball);\r\n        if (index !== -1) this.balls.splice(index, 1);\r\n        ball.unregister();\r\n    }\r\n\r\n    // Turns a stuck ball into a block of the same colour and removes the ball.\r\n    // Returns the new block, or null if the ball was not stuck.\r\n    freezeBall(ball) {\r\n        let block = null;\r\n        if (ball.isStuck) {\r\n            const radius = ball.diameter / 2;\r\n            block = this.addBlock(\r\n                ball.color,\r\n                ball.start_x - radius,\r\n                ball.start_y - radius,\r\n                ball.diameter,\r\n                ball.diameter,\r\n                ball.drawnstyle\r\n            );\r\n        }\r\n        this.removeBall(ball);\r\n        return block;\r\n    }\r\n\r\n    // Walks the balls and returns those that stuck or despawned (and removes them from play).\r\n    // `onStuck(ball)` / `onDespawn(ball)` are optional callbacks.\r\n    collectFinishedBalls(onStuck, onDespawn) {\r\n        for (let index = this.balls.length - 1; index >= 0; index--) {\r\n            const ball = this.balls[index];\r\n            if (ball.isActive()) continue;\r\n            const stuck = ball.isStuck;\r\n            this.freezeBall(ball);\r\n            if (stuck) onStuck?.(ball);\r\n            else onDespawn?.(ball);\r\n        }\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794397316831,
-      "updatedAt": 1795595213352
+      "updatedAt": 1796126882478
     },
     {
       "id": "mwc1u518d25kyt",
@@ -626,10 +626,10 @@
       "id": "mwc1u55tzj5gpj",
       "name": "@media",
       "type": "css",
-      "code": "@media print {\r\n  .flowchart-canvas, .flowchart { break-inside: avoid; }\r\n}\r",
+      "code": "@media (max-height: 900px) {\n    .scores {\n        gap: .5rem;\n        padding-top: 1rem;\n    }\n\n    .scores h1 {\n        font-size: 60px;\n    }\n}",
       "description": "Extracted media query from file",
       "createdAt": 1794397324961,
-      "updatedAt": 1794397324961
+      "updatedAt": 1796126406112
     },
     {
       "id": "mwc20zrbx2hqpm",
@@ -698,55 +698,55 @@
       "id": "mwc3lkj81910yn",
       "name": ".logo",
       "type": "css",
-      "code": ".logo {\r\n    position: absolute;\r\n\r\n    top: 50%;\r\n    left: 50%;\r\n\r\n    transform: translate(-50%, -50%);\r\n}\r",
+      "code": ".logo {\n    position: absolute;\n    top: 50%;\n    left: 50%;\n    transform: translate(-50%, -50%);   /* centres the logo exactly */\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400284212,
-      "updatedAt": 1795594226747
+      "updatedAt": 1796126404894
     },
     {
       "id": "mwc3lkjoy1mfsd",
       "name": ".logo img",
       "type": "css",
-      "code": ".logo img {\r\n    width: 600px;\r\n    max-width: 300vw;\r\n    height: auto;\r\n\r\n    display: block;\r\n    object-fit: contain;\r\n}\r",
+      "code": ".logo img {\n    width: 600px;\n    max-width: 300vw;\n    height: auto;\n    display: block;\n    object-fit: contain;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400284228,
-      "updatedAt": 1795594226783
+      "updatedAt": 1796126404912
     },
     {
       "id": "mwc3lkk1l0mbre",
       "name": ".loading_circle",
       "type": "css",
-      "code": ".loading_circle {\r\n    position: absolute;\r\n\r\n    bottom: 30px;\r\n    right: 30px;\r\n\r\n    width: 35px;\r\n    height: 35px;\r\n\r\n    border: 4px solid #444;\r\n    border-top: 4px solid white;\r\n\r\n    border-radius: 50%;\r\n\r\n    animation: spin 0.8s linear infinite;\r\n}\r",
+      "code": ".loading_circle {\n    position: absolute;\n    bottom: 30px;\n    right: 30px;\n    width: 35px;\n    height: 35px;\n    border: 4px solid #444;\n    border-top: 4px solid white;\n    border-radius: 50%;\n    animation: spin 0.8s linear infinite;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400284241,
-      "updatedAt": 1795594226824
+      "updatedAt": 1796126404936
     },
     {
       "id": "mwc3lkkifjeci5",
       "name": "spin",
       "type": "css",
-      "code": "@keyframes spin {\r\n    from {\r\n        transform: rotate(0deg);\r\n    }\r\n\r\n    to {\r\n        transform: rotate(360deg);\r\n    }\r\n}\r",
+      "code": "@keyframes spin {\n    from {\n        transform: rotate(0deg);\n    }\n\n    to {\n        transform: rotate(360deg);\n    }\n}",
       "description": "Extracted keyframes from file",
       "createdAt": 1794400284258,
-      "updatedAt": 1795594226851
+      "updatedAt": 1796126404960
     },
     {
       "id": "mwc3lkkwac746f",
       "name": "#page2.hidden",
       "type": "css",
-      "code": "#page2.hidden {\r\n    opacity: 0;\r\n    visibility: hidden;\r\n    pointer-events: none;\r\n}\r",
+      "code": "#page2.hidden {\n    opacity: 0;\n    visibility: hidden;\n    pointer-events: none;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400284272,
-      "updatedAt": 1795594226912
+      "updatedAt": 1796126405024
     },
     {
       "id": "mwc3lklfxisa73",
       "name": "#page2",
       "type": "css",
-      "code": "#page2 {\r\n    opacity: 1;\r\n    visibility: visible;\r\n    transition: opacity 0.5s ease, visibility 0.5s ease;\r\n}\r",
+      "code": "#page2 {\n    opacity: 1;\n    visibility: visible;\n    transition: opacity 0.5s ease, visibility 0.5s ease;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400284291,
-      "updatedAt": 1795594226951
+      "updatedAt": 1796126404988
     },
     {
       "id": "mwc3lkly8vin5y",
@@ -860,10 +860,10 @@
       "id": "mwc3ue7kac0jow",
       "name": "draw",
       "type": "js",
-      "code": "function draw(){\r\n    if(currentPage == '#page6'){\r\n        background('peachpuff')\r\n        \r\n        steer(shoot)\r\n        shoot.update()\r\n        shoot.constrain()\r\n\r\n        SebOpps.forEach(n => {\r\n          n.show()\r\n          n.update()\r\n        })\r\n        \r\n        \r\n\r\n        shoot.bullets.map(b => {\r\n            SebOpps.forEach(n => {\r\n              if(b.hit(n)){\r\n                n.destruct(b)\r\n              }\r\n            })\r\n        })\r\n        shoot.show()\r\n    }\r\n}\r",
+      "code": "function draw(){\r\n    if(currentPage == '#page6'){\r\n        background('peachpuff')\r\n        \r\n        steer(shoot)\r\n        shoot.update()\r\n        shoot.constrain()\r\n\r\n        SebOpps.forEach(n => {\r\n          n.show()\r\n          n.update()\r\n        })\r\n        SebOpps = SebOpps.filter(n => !n.destroyed)\r\n        \r\n\r\n        shoot.bullets.map(b => {\r\n            SebOpps.forEach(n => {\r\n              if(b.hit(n)){\r\n                n.destruct(b)\r\n              }\r\n            })\r\n        })\r\n        shoot.show()\r\n\r\n        // The round is over when every Seb is gone, or one got past the gun.\r\n        // Points for every Seb that was shot, then on to the next minigame (index.js).\r\n        if(!sebDone && (dead || SebOpps.length === 0)){\r\n          sebDone = true\r\n          const sebsLeft = SebOpps.filter(n => !n.exploding).length\r\n          playSound()\r\n          finishMinigame((SEB_COUNT - sebsLeft) * SEB_POINTS_PER_KILL)\r\n        }\r\n    }\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1794400695920,
-      "updatedAt": 1796124654364
+      "updatedAt": 1796126418372
     },
     {
       "id": "mwc3ue860w7zmu",
@@ -887,190 +887,190 @@
       "id": "mwc40rl6vnbehl",
       "name": ".maze-wrap",
       "type": "css",
-      "code": ".maze-wrap { \r\n    display: flex; flex-direction: column; align-items: center; gap: .5rem; }\r",
+      "code": ".maze-wrap {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: .5rem;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993194,
-      "updatedAt": 1795594227000
+      "updatedAt": 1796126405056
     },
     {
       "id": "mwc40rlpyxnkm6",
       "name": ".maze-bar",
       "type": "css",
-      "code": ".maze-bar { display: flex; gap: .5rem; align-items: center; font-size: 22px; }\r",
+      "code": ".maze-bar {\n    display: flex;\n    gap: .5rem;\n    align-items: center;\n    font-size: 22px;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993213,
-      "updatedAt": 1795594227035
+      "updatedAt": 1796126405081
     },
     {
       "id": "mwc40rm2ocxuwl",
       "name": ".maze-bar button",
       "type": "css",
-      "code": ".maze-bar button { height: 36px; line-height: 36px; padding: 0 16px; margin: 0; }\r",
+      "code": ".maze-bar button {\n    height: 36px;\n    line-height: 36px;\n    padding: 0 16px;\n    margin: 0;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993226,
-      "updatedAt": 1795594227102
+      "updatedAt": 1796126405102
     },
     {
       "id": "mwc40rmmme4b0o",
       "name": ".maze-bar button.active",
       "type": "css",
-      "code": ".maze-bar button.active { background: gold; }\r",
+      "code": ".maze-bar button.active {\n    background: gold;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993246,
-      "updatedAt": 1795594227147
+      "updatedAt": 1796126405128
     },
     {
       "id": "mwc40rn4wpfa97",
       "name": ".maze-stage",
       "type": "css",
-      "code": ".maze-stage { background: black; line-height: 0; }\r",
+      "code": ".maze-stage {\n    background: black;\n    line-height: 0;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993264,
-      "updatedAt": 1795594227181
+      "updatedAt": 1796126405159
     },
     {
       "id": "mwc40rnju0pv7i",
       "name": ".maze-stage canvas",
       "type": "css",
-      "code": ".maze-stage canvas { background: white; display: block; }\r",
+      "code": ".maze-stage canvas {\n    background: white;\n    display: block;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794400993279,
-      "updatedAt": 1795594227213
+      "updatedAt": 1796126405189
     },
     {
       "id": "mwc48qxsatnwv2",
       "name": ".options",
       "type": "css",
-      "code": ".options { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; width: 100%; padding-top: 2rem; }\r",
+      "code": ".options {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 1.4rem;\n    width: 100%;\n    padding-top: 2rem;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365600,
-      "updatedAt": 1795594227253
+      "updatedAt": 1796126405215
     },
     {
       "id": "mwc48qy93ihdzr",
       "name": ".options h1",
       "type": "css",
-      "code": ".options h1 { font-size: 90px; margin: 0; line-height: 1; }\r",
+      "code": ".options h1 {\n    font-size: 90px;\n    margin: 0;\n    line-height: 1;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365617,
-      "updatedAt": 1795594227297
+      "updatedAt": 1796126405233
     },
     {
       "id": "mwc48qyp71ds5d",
       "name": ".options-intro",
       "type": "css",
-      "code": ".options-intro { font-size: 26px; transform: rotate(-1deg); }\r",
+      "code": ".options-intro {\n    font-size: 26px;\n    transform: rotate(-1deg);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365633,
-      "updatedAt": 1795594227333
+      "updatedAt": 1796126405258
     },
     {
       "id": "mwc48qz5yfa94w",
       "name": ".option-row",
       "type": "css",
-      "code": ".option-row {\r\n    display: grid; grid-template-columns: 230px 300px 130px; align-items: center; gap: 1rem;\r\n    padding: 14px 24px; font-size: 30px;\r\n    border: 3px solid #000;\r\n    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;\r\n    background: repeating-linear-gradient(-45deg, #fff 0 7px, #ffc0cb 7px 9px);\r\n    box-shadow: 3px 3px 0 #000;\r\n}\r",
+      "code": ".option-row {\n    display: grid;\n    grid-template-columns: 230px 300px 130px;\n    align-items: center;\n    gap: 1rem;\n    padding: 14px 24px;\n    font-size: 30px;\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-card);\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 7px, var(--pink) 7px 9px);\n    box-shadow: 3px 3px 0 var(--ink);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365649,
-      "updatedAt": 1795594227361
+      "updatedAt": 1796126405282
     },
     {
       "id": "mwc48qznxey6sx",
       "name": ".option-row:nth-child(even)",
       "type": "css",
-      "code": ".option-row:nth-child(even) { transform: rotate(.6deg); }\r",
+      "code": ".option-row:nth-child(even) {\n    transform: rotate(.6deg);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365667,
-      "updatedAt": 1795594227395
+      "updatedAt": 1796126405308
     },
     {
       "id": "mwc48qzy1dhpap",
       "name": ".option-row:nth-child(odd)",
       "type": "css",
-      "code": ".option-row:nth-child(odd) { transform: rotate(-.6deg); }\r",
+      "code": ".option-row:nth-child(odd) {\n    transform: rotate(-.6deg);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365678,
-      "updatedAt": 1795594227444
+      "updatedAt": 1796126405334
     },
     {
       "id": "mwc48r0d3l8pkm",
       "name": ".option-row label",
       "type": "css",
-      "code": ".option-row label { margin: 0; font-size: 30px; }\r",
+      "code": ".option-row label {\n    margin: 0;\n    font-size: 30px;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365693,
-      "updatedAt": 1795594227499
+      "updatedAt": 1796126405355
     },
     {
       "id": "mwc48r0uuq7nux",
       "name": ".option-value",
       "type": "css",
-      "code": ".option-value { font-size: 24px; text-align: center; }\r",
+      "code": ".option-value {\n    font-size: 24px;\n    text-align: center;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365710,
-      "updatedAt": 1795594227535
+      "updatedAt": 1796126405373
     },
     {
       "id": "mwc48r1ajc7cf9",
       "name": ".slider",
       "type": "css",
-      "code": ".slider { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; cursor: pointer;\r\n    background: repeating-linear-gradient(-45deg, #fff 0 4px, gold 4px 6px);\r\n    border: 3px solid #000; border-radius: 12px 4px 14px 5px / 5px 14px 4px 12px; outline: none; }\r",
+      "code": ".slider {\n    -webkit-appearance: none;\n    appearance: none;\n    width: 100%;\n    height: 16px;\n    cursor: pointer;\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 4px, var(--gold) 4px 6px);\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-bar);\n    outline: none;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365726,
-      "updatedAt": 1795594227568
+      "updatedAt": 1796126405395
     },
     {
       "id": "mwc48r1sbc62a4",
       "name": ".slider::-webkit-slider-thumb",
       "type": "css",
-      "code": ".slider::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; cursor: grab;\r\n    background: repeating-linear-gradient(45deg, orange 0 4px, #fff 4px 6px);\r\n    border: 3px solid #000; border-radius: 50% 45% 55% 50%; }\r",
+      "code": ".slider::-webkit-slider-thumb {\n    -webkit-appearance: none;\n    width: 30px;\n    height: 30px;\n    cursor: grab;\n    background: repeating-linear-gradient(45deg, var(--orange) 0 4px, var(--paper) 4px 6px);\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-blob);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365744,
-      "updatedAt": 1795594227602
+      "updatedAt": 1796126405425
     },
     {
       "id": "mwc48r29bqqc1p",
       "name": ".slider::-moz-range-thumb",
       "type": "css",
-      "code": ".slider::-moz-range-thumb { width: 24px; height: 24px; cursor: grab;\r\n    background: repeating-linear-gradient(45deg, orange 0 4px, #fff 4px 6px);\r\n    border: 3px solid #000; border-radius: 50% 45% 55% 50%; }\r",
+      "code": ".slider::-moz-range-thumb {\n    width: 24px;\n    height: 24px;\n    cursor: grab;\n    background: repeating-linear-gradient(45deg, var(--orange) 0 4px, var(--paper) 4px 6px);\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-blob);\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365761,
-      "updatedAt": 1795594227635
+      "updatedAt": 1796126405446
     },
     {
       "id": "mwc48r2ur8ko4l",
       "name": ".switch",
       "type": "css",
-      "code": ".switch { position: relative; display: inline-block; width: 90px; height: 42px; cursor: pointer; }\r",
+      "code": ".switch {\n    position: relative;\n    display: inline-block;\n    width: 90px;\n    height: 42px;\n    cursor: pointer;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365782,
-      "updatedAt": 1795594227677
+      "updatedAt": 1796126405461
     },
     {
       "id": "mwc48r3ikrbnc8",
       "name": ".switch input",
       "type": "css",
-      "code": ".switch input { opacity: 0; width: 0; height: 0; }\r",
+      "code": ".switch input {\n    opacity: 0;\n    width: 0;\n    height: 0;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365806,
-      "updatedAt": 1795594227702
+      "updatedAt": 1796126405476
     },
     {
       "id": "mwc48r47s67lds",
       "name": ".switch-track",
       "type": "css",
-      "code": ".switch-track { position: absolute; inset: 0; border: 3px solid #000;\r\n    border-radius: 30px 8px 28px 10px / 10px 28px 8px 30px;\r\n    background: repeating-linear-gradient(-45deg, #fff 0 4px, #bbb 4px 6px); transition: background .2s; }\r",
+      "code": ".switch-track {\n    position: absolute;\n    inset: 0;\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-switch);\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 4px, var(--grey) 4px 6px);\n    transition: background .2s;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365831,
-      "updatedAt": 1795594227735
+      "updatedAt": 1796126405493
     },
     {
       "id": "mwc48r4uqiz7g4",
       "name": ".switch-track::before",
       "type": "css",
-      "code": ".switch-track::before { content: \"\"; position: absolute; width: 28px; height: 28px; left: 4px; top: 3px;\r\n    background: repeating-linear-gradient(45deg, orange 0 4px, #fff 4px 6px);\r\n    border: 3px solid #000; border-radius: 50% 45% 55% 50%; transition: transform .2s; }\r",
+      "code": ".switch-track::before {\n    content: \"\";\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    left: 4px;\n    top: 3px;\n    background: repeating-linear-gradient(45deg, var(--orange) 0 4px, var(--paper) 4px 6px);\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-blob);\n    transition: transform .2s;\n}",
       "description": "Extracted rule from file",
       "createdAt": 1794401365854,
-      "updatedAt": 1795594227785
+      "updatedAt": 1796126405517
     },
     {
       "id": "mwc48r5nhibgx6",
@@ -1106,7 +1106,7 @@
       "code": "class MoveBall extends LaunchBall {\r\n    constructor(diameter, color, drawnstyle, x, y, canvasId, speed = 200) {\r\n        super(diameter, color, drawnstyle, x, y, false, canvasId, {\r\n            gravity: 0,\r\n            launchSpeedPerPixel: 1,\r\n            maximumLaunchSpeed: speed,\r\n            restitution: 0,\r\n            maximumFrameDelta: 0.05,\r\n            collisionStepDistance: Math.max(1, diameter / 4)\r\n        });\r\n        this.speed = speed;\r\n        this.keys = new Set();\r\n        this.hoverCursor = 'default';\r\n    }\r\n\r\n    bindEvents() {\r\n        CanvasItem.prototype.bindEvents.call(this); // hover only, no dragging\r\n        window.addEventListener('keydown', event => this.handleKeyDown(event));\r\n        window.addEventListener('keyup', event => this.keys.delete(MoveBall.keyName(event)));\r\n        window.addEventListener('blur', () => this.keys.clear());\r\n    }\r\n\r\n    static keyName(event) {\r\n        const k = event.key.toLowerCase();\r\n        return { arrowleft: 'a', arrowright: 'd', arrowup: 'w', arrowdown: 's' }[k] || k;\r\n    }\r\n\r\n    handleKeyDown(event) {\r\n        // Only steer while this canvas is actually on screen.\r\n        if (!isCanvasOnScreen(this.canvas)) return;\r\n        const key = MoveBall.keyName(event);\r\n        if (!['a', 'd', 'w', 's'].includes(key)) return;\r\n        event.preventDefault();\r\n        this.keys.add(key);\r\n        this.startAnimation();\r\n    }\r\n\r\n    handleMouseMove() {}\r\n\r\n    update(deltaTime) {\r\n        const vx = (this.keys.has('d') ? 1 : 0) - (this.keys.has('a') ? 1 : 0);\r\n        const vy = (this.keys.has('s') ? 1 : 0) - (this.keys.has('w') ? 1 : 0);\r\n        const length = Math.hypot(vx, vy);\r\n        this.isMoving = length > 0;\r\n        if (!this.isMoving) {\r\n            this.velocityX = 0;\r\n            this.velocityY = 0;\r\n            return false;\r\n        }\r\n        this.velocityX = vx / length * this.speed;\r\n        this.velocityY = vy / length * this.speed;\r\n        return super.update(deltaTime);\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794401718927,
-      "updatedAt": 1795595213240
+      "updatedAt": 1796126882418
     },
     {
       "id": "mwc4gbm1rm3l5x",
@@ -1115,7 +1115,7 @@
       "code": "class PlatformBall extends LaunchBall {\r\n    constructor(diameter, color, drawnstyle, x, y, canvasId, options = {}) {\r\n        super(diameter, color, drawnstyle, x, y, false, canvasId, {\r\n            gravity: options.gravity ?? 1500,\r\n            launchSpeedPerPixel: 1,\r\n            maximumLaunchSpeed: 1,\r\n            restitution: 0,\r\n            maximumFrameDelta: 0.03,\r\n            collisionStepDistance: Math.max(1, diameter / 4)\r\n        });\r\n        this.speed = options.speed ?? 260;\r\n        this.jumpSpeed = options.jumpSpeed ?? 720;\r\n        this.spawnX = x;\r\n        this.spawnY = y;\r\n        this.keys = new Set();\r\n        this.enabled = true;\r\n        this.hoverCursor = 'default';\r\n    }\r\n\r\n    static keyName(event) {\r\n        const k = event.key === ' ' ? 'space' : event.key.toLowerCase();\r\n        return { arrowleft: 'a', arrowright: 'd', arrowup: 'w' }[k] || k;\r\n    }\r\n\r\n    bindEvents() {\r\n        window.addEventListener('keydown', event => this.handleKeyDown(event));\r\n        window.addEventListener('keyup', event => this.keys.delete(PlatformBall.keyName(event)));\r\n        window.addEventListener('blur', () => this.keys.clear());\r\n    }\r\n\r\n    handleKeyDown(event) {\r\n        // Only steer while this canvas is actually on screen.\r\n        if (!isCanvasOnScreen(this.canvas)) return;\r\n        const key = PlatformBall.keyName(event);\r\n        if (!['a', 'd', 'w', 'space'].includes(key)) return;\r\n        event.preventDefault();\r\n        this.keys.add(key);\r\n        if (this.enabled) this.startAnimation();\r\n    }\r\n\r\n    handleMouseMove() {}\r\n\r\n    // Is something solid directly under the ball?\r\n    isOnGround() {\r\n        const r = this.diameter / 2;\r\n        for (const block of this.blocks()) {\r\n            const { x, y, width, height } = block.bounds;\r\n            const cx = Math.max(x, Math.min(this.start_x, x + width));\r\n            const cy = Math.max(y, Math.min(this.start_y + 3, y + height));\r\n            if (this.start_y <= cy && Math.hypot(this.start_x - cx, this.start_y + 3 - cy) < r) return true;\r\n        }\r\n        return false;\r\n    }\r\n\r\n    reset() {\r\n        this.start_x = this.spawnX;\r\n        this.start_y = this.spawnY;\r\n        this.velocityX = 0;\r\n        this.velocityY = 0;\r\n        this.keys.clear();\r\n        this.enabled = true;\r\n        this.startAnimation();\r\n    }\r\n\r\n    update(deltaTime) {\r\n        this.isMoving = this.enabled;\r\n        if (!this.enabled) return false;\r\n        this.velocityX = ((this.keys.has('d') ? 1 : 0) - (this.keys.has('a') ? 1 : 0)) * this.speed;\r\n        if ((this.keys.has('w') || this.keys.has('space')) && this.isOnGround()) {\r\n            this.velocityY = -this.jumpSpeed;\r\n        }\r\n        super.update(deltaTime);\r\n        return this.enabled;\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794401718985,
-      "updatedAt": 1795595213269
+      "updatedAt": 1796126882434
     },
     {
       "id": "mwc4gbnn9xxr95",
@@ -1124,7 +1124,7 @@
       "code": "class Zone extends RectItem {\r\n    static layer = 1;\r\n\r\n    constructor(canvasId, x, y, width, height, group = 'Zone') {\r\n        super(canvasId, x, y, width, height, group);\r\n        this.seed = Math.floor(Math.random() * 2 ** 31);\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    touches(ball, leniency = 0.8) {\r\n        const { x, y, width, height } = this.bounds;\r\n        const cx = Math.max(x, Math.min(ball.start_x, x + width));\r\n        const cy = Math.max(y, Math.min(ball.start_y, y + height));\r\n        return Math.hypot(ball.start_x - cx, ball.start_y - cy) < ball.diameter / 2 * leniency;\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794401719043,
-      "updatedAt": 1795595213296
+      "updatedAt": 1796126882449
     },
     {
       "id": "mwc4gbo6trvz4g",
@@ -1133,34 +1133,34 @@
       "code": "class TextLabel extends CanvasItem {\r\n    static layer = 3;\r\n\r\n    constructor(canvasId, text, x, y, { size = 24, color = '#000000', align = 'left' } = {}) {\r\n        super(canvasId, 'TextLabel');\r\n        this.text = text;\r\n        this.x = x;\r\n        this.y = y;\r\n        this.size = size;\r\n        this.color = color;\r\n        this.align = align;\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    paint() {\r\n        const text = typeof this.text === 'function' ? this.text() : this.text;\r\n        if (!text) return;\r\n        const { context } = this;\r\n        context.font = `${this.size}px \"Cabin Sketch\", cursive, sans-serif`;\r\n        context.fillStyle = this.color;\r\n        context.textAlign = this.align;\r\n        context.textBaseline = 'middle';\r\n        text.split('\\n').forEach((line, i) => context.fillText(line, this.x, this.y + i * this.size * 1.3));\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794401719062,
-      "updatedAt": 1795595213328
+      "updatedAt": 1796126882464
     },
     {
       "id": "mwvui56up9dkev",
       "name": "getDifficultyName",
       "type": "js",
-      "code": "function getDifficultyName() {\r\n    const difficulty = gameSettings.difficulty;\r\n    if (difficulty <= 33) return 'easy';\r\n    if (difficulty <= 66) return 'normal';\r\n    return 'hard';\r\n}\r",
+      "code": "function getDifficultyName() {\n    const difficulty = gameSettings.difficulty;\n    if (difficulty <= 33) return 'easy';\n    if (difficulty <= 66) return 'normal';\n    return 'hard';\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594331334,
-      "updatedAt": 1796124654590
+      "updatedAt": 1796128920635
     },
     {
       "id": "mwvui5fsba8ifp",
       "name": "playSound",
       "type": "js",
-      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\r\n    if (!gameSettings.sound) return;\r\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\r\n    new Audio(file).play().catch(() => { });\r\n}\r",
+      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\n    if (!gameSettings.sound) return;\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\n    new Audio(file).play().catch(() => { });\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594331656,
-      "updatedAt": 1796124654622
+      "updatedAt": 1796128920650
     },
     {
       "id": "mwvui5hhctd2di",
       "name": "setupOptions",
       "type": "js",
-      "code": "function setupOptions() {\r\n    const difficultySlider = document.getElementById('difficultyRange');\r\n    const brightnessSlider = document.getElementById('brightnessRange');\r\n    const soundSwitch = document.getElementById('soundSwitch');\r\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\r\n\r\n    // Load the settings saved last time, and show them on the controls.\r\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\r\n    Object.assign(gameSettings, saved);\r\n    difficultySlider.value = gameSettings.difficulty;\r\n    brightnessSlider.value = gameSettings.brightness;\r\n    soundSwitch.checked = gameSettings.sound;\r\n\r\n    // Runs once at start and again whenever any control changes.\r\n    const applySettings = () => {\r\n        // 1. Read the controls\r\n        gameSettings.difficulty = Number(difficultySlider.value);\r\n        gameSettings.brightness = Number(brightnessSlider.value);\r\n        gameSettings.sound = soundSwitch.checked;\r\n\r\n        // 2. Update the text next to each control\r\n        document.getElementById('difficultyLabel').textContent =\r\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\r\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\r\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\r\n\r\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\r\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\r\n\r\n        // 4. Remember the settings for next time\r\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\r\n    };\r\n\r\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\r\n        control.addEventListener('input', applySettings);\r\n    });\r\n    applySettings();\r\n}\r",
+      "code": "function setupOptions() {\n    const difficultySlider = document.getElementById('difficultyRange');\n    const brightnessSlider = document.getElementById('brightnessRange');\n    const soundSwitch = document.getElementById('soundSwitch');\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\n\n    // Load the settings saved last time, and show them on the controls.\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\n    Object.assign(gameSettings, saved);\n    difficultySlider.value = gameSettings.difficulty;\n    brightnessSlider.value = gameSettings.brightness;\n    soundSwitch.checked = gameSettings.sound;\n\n    // Runs once at start and again whenever any control changes.\n    const applySettings = () => {\n        // 1. Read the controls\n        gameSettings.difficulty = Number(difficultySlider.value);\n        gameSettings.brightness = Number(brightnessSlider.value);\n        gameSettings.sound = soundSwitch.checked;\n\n        // 2. Update the text next to each control\n        document.getElementById('difficultyLabel').textContent =\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\n\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\n\n        // 4. Remember the settings for next time\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\n    };\n\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\n        control.addEventListener('input', applySettings);\n    });\n    applySettings();\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594331717,
-      "updatedAt": 1796124654722
+      "updatedAt": 1796128920717
     },
     {
       "id": "mwvumzh79pim6r",
@@ -1169,16 +1169,16 @@
       "code": "function cleanPlayerName(rawName) {\n    return String(rawName ?? '')\n        .replace(/[\\u0000-\\u001f\\u007f]/g, '') // remove invisible control characters\n        .replace(/\\s+/g, ' ')                   // many spaces/tabs -> a single space\n        .trim()\n        .slice(0, SCORE_NAME_MAX_LENGTH)\n        .trim();                                // cutting may leave a trailing space\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594557211,
-      "updatedAt": 1795598018840
+      "updatedAt": 1796127457617
     },
     {
       "id": "mwvumzhtn5yzbm",
       "name": "isValidScore",
       "type": "js",
-      "code": "function isValidScore(points) {\n    return Number.isInteger(points) && points >= 0 && points <= MAZE_MAX_POINTS;\n}",
+      "code": "function isValidScore(points) {\n    const bestRun = MAZE_MAX_POINTS                              // maze.js\n        + HOLES_AMOUNT * FILL_HOLES_POINTS_PER_HOLE              // fillholes.js\n        + SEB_COUNT * SEB_POINTS_PER_KILL;                       // SebShooter.js\n    return Number.isInteger(points) && points >= 0 && points <= bestRun;\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594557233,
-      "updatedAt": 1795598018872
+      "updatedAt": 1796127457661
     },
     {
       "id": "mwvumzigs70jcy",
@@ -1187,16 +1187,16 @@
       "code": "class ScoreStore {\n    constructor(collectionName) {\n        this.firebase = null;\n        this.available = false;\n\n        // `new Firebase(...)` throws if the Firebase scripts did not load,\n        // so we catch it and simply mark scores as unavailable.\n        try {\n            this.firebase = new Firebase(collectionName);\n            this.available = true;\n        } catch (error) {\n            console.warn('Firebase is not available - scores are switched off.', error);\n        }\n    }\n\n    // Saves one score. Resolves with { id, queued }:\n    //   id      the Firestore document id of the new score (null if still waiting)\n    //   queued  true if the server did not answer in time. Firestore keeps the\n    //           write and uploads it as soon as the connection is back.\n    // Rejects if Firestore refuses the write (for example \"permission-denied\").\n    async submit(name, points) {\n        if (!this.available) throw new Error('Scores are not available.');\n\n        const write = this.firebase.save(name, points);\n        write.catch(error => console.warn('Saving the score failed.', error)); // avoids \"unhandled rejection\" if the timeout wins\n\n        const timeout = new Promise(resolve => setTimeout(() => resolve(null), SCORE_SAVE_TIMEOUT_MS));\n        const reference = await Promise.race([write, timeout]);\n\n        return reference ? { id: reference.id, queued: false } : { id: null, queued: true };\n    }\n\n    // Calls onChange(listOfScores) now and again every time the top scores change.\n    // Each score looks like { id, name, points, timestamp }, best score first.\n    // Returns a function that stops listening.\n    watchTop(limit, onChange, onError) {\n        if (!this.available) return () => { };\n        return this.firebase.listen(onChange, limit, 'points', 'desc', onError);\n    }\n}",
       "description": "Extracted class from file",
       "createdAt": 1795594557256,
-      "updatedAt": 1795598018903
+      "updatedAt": 1796127457687
     },
     {
       "id": "mwvumzl5qn31qa",
       "name": "ScorePage",
       "type": "js",
-      "code": "class ScorePage {\n    constructor(store) {\n        this.store = store;\n\n        // What the page currently knows\n        this.points = null;        // score of the run that just ended (null = only browsing)\n        this.hasSaved = false;     // true once that score has been saved\n        this.isSaving = false;     // true while we wait for Firebase\n        this.lastSavedId = null;   // lets us highlight the player's own row\n        this.latestScores = [];    // newest list received from Firebase\n        this.listProblem = null;   // text to show instead of the list when loading failed\n\n        // The HTML elements we control (see page7 in index.html)\n        this.page = document.getElementById('page7');\n        this.summary = document.getElementById('scoreSummary');\n        this.nameInput = document.getElementById('playerName');\n        this.status = document.getElementById('scoreStatus');\n        this.list = document.getElementById('scoreList');\n\n        this.buildButtons();\n        this.restoreSavedName();\n        this.listenForEnterKey();\n        this.listenForScores();\n    }\n\n    // ---- setup --------------------------------------------------------------\n\n    // The three buttons are drawn on small canvases, like the other menus.\n    buildButtons() {\n        this.saveButton = new SketchButton('saveScoreCanvas', 'Save', 'gold',\n            () => this.save(), 10, 10, 140, 60);\n\n        this.playButton = new SketchButton('scoreNavCanvas', 'Play again', 'lightgreen',\n            () => this.playAgain(), 15, 10, 175, 70);\n\n        this.menuButton = new SketchButton('scoreNavCanvas', 'Main menu', 'orange',\n            () => shiftPage('#page1'), 210, 10, 175, 70);\n    }\n\n    // Pre-fills the name box with the name used last time on this computer.\n    restoreSavedName() {\n        this.nameInput.value = localStorage.getItem(SCORE_NAME_STORAGE_KEY) || '';\n    }\n\n    // Pressing Enter in the name box works like pressing Save.\n    listenForEnterKey() {\n        this.nameInput.addEventListener('keydown', event => {\n            if (event.key === 'Enter') this.save();\n        });\n    }\n\n    // Starts the live connection to Firebase. From now on `renderList` runs\n    // every time somebody (in any browser) saves a new top score.\n    listenForScores() {\n        if (!this.store.available) {\n            this.listProblem = 'Scores are offline right now.';\n            this.renderList([]);\n            return;\n        }\n        this.store.watchTop(\n            SCORE_LIST_SIZE,\n            scores => {\n                this.listProblem = null; // loading works (again)\n                this.latestScores = scores;\n                this.renderList(scores);\n            },\n            error => {\n                console.error('Could not load the scores.', error);\n                this.listProblem = \"Couldn't load the scores.\";\n                this.renderList([]);\n            }\n        );\n    }\n\n    // ---- the two ways of opening the page -------------------------------------\n\n    // After a win: show the points, the name box and the Save button.\n    showResult(points) {\n        this.points = points;\n        this.hasSaved = false;\n        this.lastSavedId = null;\n\n        this.page.classList.add('has-result');\n        this.summary.textContent = `You escaped with ${points} points! Add your name to the board:`;\n        this.setStatus('');\n        this.setButtonLabel(this.saveButton, 'Save');\n        this.setButtonLabel(this.playButton, 'Play again');\n        this.renderList(this.latestScores);\n    }\n\n    // From the main menu: just the leaderboard, no name box.\n    showBoardOnly() {\n        this.points = null;\n        this.lastSavedId = null;\n\n        this.page.classList.remove('has-result');\n        this.summary.textContent = 'The best escapes so far:';\n        this.setStatus('');\n        this.setButtonLabel(this.playButton, 'Play Maze');\n        this.renderList(this.latestScores);\n    }\n\n    // ---- saving ---------------------------------------------------------------\n\n    async save() {\n        // Nothing to save when only browsing, or when this score is already saved.\n        if (this.points === null || this.hasSaved || this.isSaving) return;\n\n        if (!this.store.available) {\n            this.setStatus('Scores are offline, so this one cannot be saved.', 'error');\n            return;\n        }\n\n        const name = cleanPlayerName(this.nameInput.value);\n        if (!name) {\n            this.setStatus('Type a name first!', 'error');\n            this.nameInput.focus({ preventScroll: true });\n            return;\n        }\n\n        if (!isValidScore(this.points)) {\n            this.setStatus(\"That score doesn't look right, so it was not saved.\", 'error');\n            return;\n        }\n\n        this.isSaving = true;\n        this.setStatus('Saving...');\n\n        try {\n            const result = await this.store.submit(name, this.points);\n\n            this.hasSaved = true;\n            this.lastSavedId = result.id;\n            this.nameInput.value = name; // show the tidied-up name that was really saved\n            localStorage.setItem(SCORE_NAME_STORAGE_KEY, name);\n\n            this.setButtonLabel(this.saveButton, 'Saved!');\n            this.setStatus(\n                result.queued\n                    ? 'No answer yet - your score will upload when you are back online.'\n                    : 'Score saved!',\n                'ok'\n            );\n            this.renderList(this.latestScores); // redraw so the new row gets highlighted\n        } catch (error) {\n            console.error('Could not save the score.', error);\n            this.setStatus(\"Couldn't save your score. Try again!\", 'error');\n        } finally {\n            this.isSaving = false;\n        }\n    }\n\n    // ---- navigation -----------------------------------------------------------\n\n    playAgain() {\n        if (mazeGame) mazeGame.restart(); // mazeGame is created in maze.js\n        shiftPage('#page4');\n    }\n\n    // ---- drawing the page -------------------------------------------------------\n\n    // Changes the text on a SketchButton and redraws it.\n    setButtonLabel(button, label) {\n        button.label = label;\n        button.redraw();\n    }\n\n    // Shows a line of feedback under the name box.\n    // kind: '' (normal), 'ok' (green) or 'error' (red) - styled in index.css.\n    setStatus(text, kind = '') {\n        this.status.textContent = text;\n        this.status.className = `score-status ${kind}`.trim();\n    }\n\n    // Replaces the whole leaderboard with a single message line.\n    showListMessage(text) {\n        this.list.replaceChildren();\n        const item = document.createElement('li');\n        item.className = 'score-message';\n        item.textContent = text;\n        this.list.appendChild(item);\n    }\n\n    // Rebuilds the leaderboard rows from a list of scores\n    // (or shows the reason why there is no list).\n    renderList(scores) {\n        if (this.listProblem) {\n            this.showListMessage(this.listProblem);\n            return;\n        }\n        if (!scores.length) {\n            this.showListMessage('No scores yet - be the first!');\n            return;\n        }\n        this.list.replaceChildren(\n            ...scores.map((score, index) => this.buildRow(score, index + 1))\n        );\n    }\n\n    // Builds one <li> row: rank, name and points.\n    // textContent (not innerHTML) is used on purpose: names come from the\n    // database, and this way nobody can sneak HTML into the page.\n    buildRow(score, rank) {\n        const row = document.createElement('li');\n        row.className = 'score-row';\n        if (score.id && score.id === this.lastSavedId) row.classList.add('mine');\n\n        const rankCell = document.createElement('span');\n        rankCell.className = 'score-rank';\n        rankCell.textContent = `#${rank}`;\n\n        const nameCell = document.createElement('span');\n        nameCell.className = 'score-name';\n        nameCell.textContent = String(score.name ?? '???');\n\n        const pointsCell = document.createElement('span');\n        pointsCell.className = 'score-points';\n        pointsCell.textContent = Number(score.points) || 0;\n\n        row.append(rankCell, nameCell, pointsCell);\n        return row;\n    }\n}",
+      "code": "class ScorePage {\n    constructor(store) {\n        this.store = store;\n\n        // What the page currently knows\n        this.points = null;        // score of the run that just ended (null = only browsing)\n        this.hasSaved = false;     // true once that score has been saved\n        this.isSaving = false;     // true while we wait for Firebase\n        this.lastSavedId = null;   // lets us highlight the player's own row\n        this.latestScores = [];    // newest list received from Firebase\n        this.listProblem = null;   // text to show instead of the list when loading failed\n\n        // The HTML elements we control (see page7 in index.html)\n        this.page = document.getElementById('page7');\n        this.summary = document.getElementById('scoreSummary');\n        this.nameInput = document.getElementById('playerName');\n        this.status = document.getElementById('scoreStatus');\n        this.list = document.getElementById('scoreList');\n\n        this.buildButtons();\n        this.restoreSavedName();\n        this.listenForEnterKey();\n        this.listenForScores();\n    }\n\n    // ---- setup --------------------------------------------------------------\n\n    // The three buttons are drawn on small canvases, like the other menus.\n    buildButtons() {\n        this.saveButton = new SketchButton('saveScoreCanvas', 'Save', 'gold',\n            () => this.save(), 10, 10, 140, 60);\n\n        this.playButton = new SketchButton('scoreNavCanvas', 'Play again', 'lightgreen',\n            () => this.playAgain(), 15, 10, 175, 70);\n\n        this.menuButton = new SketchButton('scoreNavCanvas', 'Main menu', 'orange',\n            () => shiftPage('#page1'), 210, 10, 175, 70);\n    }\n\n    // Pre-fills the name box with the name used last time on this computer.\n    restoreSavedName() {\n        this.nameInput.value = localStorage.getItem(SCORE_NAME_STORAGE_KEY) || '';\n    }\n\n    // Pressing Enter in the name box works like pressing Save.\n    listenForEnterKey() {\n        this.nameInput.addEventListener('keydown', event => {\n            if (event.key === 'Enter') this.save();\n        });\n    }\n\n    // Starts the live connection to Firebase. From now on `renderList` runs\n    // every time somebody (in any browser) saves a new top score.\n    listenForScores() {\n        if (!this.store.available) {\n            this.listProblem = 'Scores are offline right now.';\n            this.renderList([]);\n            return;\n        }\n        this.store.watchTop(\n            SCORE_LIST_SIZE,\n            scores => {\n                this.listProblem = null; // loading works (again)\n                this.latestScores = scores;\n                this.renderList(scores);\n            },\n            error => {\n                console.error('Could not load the scores.', error);\n                this.listProblem = \"Couldn't load the scores.\";\n                this.renderList([]);\n            }\n        );\n    }\n\n    // ---- the two ways of opening the page -------------------------------------\n\n    // After a win: show the points, the name box and the Save button.\n    showResult(points) {\n        this.points = points;\n        this.hasSaved = false;\n        this.lastSavedId = null;\n\n        this.page.classList.add('has-result');\n        this.summary.textContent = `You finished with ${points} points! Add your name to the board:`;\n        this.setStatus('');\n        this.setButtonLabel(this.saveButton, 'Save');\n        this.setButtonLabel(this.playButton, 'Play again');\n        this.renderList(this.latestScores);\n    }\n\n    // From the main menu: just the leaderboard, no name box.\n    showBoardOnly() {\n        this.points = null;\n        this.lastSavedId = null;\n\n        this.page.classList.remove('has-result');\n        this.summary.textContent = 'The best escapes so far:';\n        this.setStatus('');\n        this.setButtonLabel(this.playButton, 'Play');\n        this.renderList(this.latestScores);\n    }\n\n    // ---- saving ---------------------------------------------------------------\n\n    async save() {\n        // Nothing to save when only browsing, or when this score is already saved.\n        if (this.points === null || this.hasSaved || this.isSaving) return;\n\n        if (!this.store.available) {\n            this.setStatus('Scores are offline, so this one cannot be saved.', 'error');\n            return;\n        }\n\n        const name = cleanPlayerName(this.nameInput.value);\n        if (!name) {\n            this.setStatus('Type a name first!', 'error');\n            this.nameInput.focus({ preventScroll: true });\n            return;\n        }\n\n        if (!isValidScore(this.points)) {\n            this.setStatus(\"That score doesn't look right, so it was not saved.\", 'error');\n            return;\n        }\n\n        this.isSaving = true;\n        this.setStatus('Saving...');\n\n        try {\n            const result = await this.store.submit(name, this.points);\n\n            this.hasSaved = true;\n            this.lastSavedId = result.id;\n            this.nameInput.value = name; // show the tidied-up name that was really saved\n            localStorage.setItem(SCORE_NAME_STORAGE_KEY, name);\n\n            this.setButtonLabel(this.saveButton, 'Saved!');\n            this.setStatus(\n                result.queued\n                    ? 'No answer yet - your score will upload when you are back online.'\n                    : 'Score saved!',\n                'ok'\n            );\n            this.renderList(this.latestScores); // redraw so the new row gets highlighted\n        } catch (error) {\n            console.error('Could not save the score.', error);\n            this.setStatus(\"Couldn't save your score. Try again!\", 'error');\n        } finally {\n            this.isSaving = false;\n        }\n    }\n\n    // ---- navigation -----------------------------------------------------------\n\n    playAgain() {\n        startRun(); // index.js: a new shuffled run of all the minigames\n    }\n\n    // ---- drawing the page -------------------------------------------------------\n\n    // Changes the text on a SketchButton and redraws it.\n    setButtonLabel(button, label) {\n        button.label = label;\n        button.redraw();\n    }\n\n    // Shows a line of feedback under the name box.\n    // kind: '' (normal), 'ok' (green) or 'error' (red) - styled in index.css.\n    setStatus(text, kind = '') {\n        this.status.textContent = text;\n        this.status.className = `score-status ${kind}`.trim();\n    }\n\n    // Replaces the whole leaderboard with a single message line.\n    showListMessage(text) {\n        this.list.replaceChildren();\n        const item = document.createElement('li');\n        item.className = 'score-message';\n        item.textContent = text;\n        this.list.appendChild(item);\n    }\n\n    // Rebuilds the leaderboard rows from a list of scores\n    // (or shows the reason why there is no list).\n    renderList(scores) {\n        if (this.listProblem) {\n            this.showListMessage(this.listProblem);\n            return;\n        }\n        if (!scores.length) {\n            this.showListMessage('No scores yet - be the first!');\n            return;\n        }\n        this.list.replaceChildren(\n            ...scores.map((score, index) => this.buildRow(score, index + 1))\n        );\n    }\n\n    // Builds one <li> row: rank, name and points.\n    // textContent (not innerHTML) is used on purpose: names come from the\n    // database, and this way nobody can sneak HTML into the page.\n    buildRow(score, rank) {\n        const row = document.createElement('li');\n        row.className = 'score-row';\n        if (score.id && score.id === this.lastSavedId) row.classList.add('mine');\n\n        const rankCell = document.createElement('span');\n        rankCell.className = 'score-rank';\n        rankCell.textContent = `#${rank}`;\n\n        const nameCell = document.createElement('span');\n        nameCell.className = 'score-name';\n        nameCell.textContent = String(score.name ?? '???');\n\n        const pointsCell = document.createElement('span');\n        pointsCell.className = 'score-points';\n        pointsCell.textContent = Number(score.points) || 0;\n\n        row.append(rankCell, nameCell, pointsCell);\n        return row;\n    }\n}",
       "description": "Extracted class from file",
       "createdAt": 1795594557353,
-      "updatedAt": 1795598018925
+      "updatedAt": 1796127457710
     },
     {
       "id": "mwvumzlsiqnn6h",
@@ -1205,7 +1205,7 @@
       "code": "function setupScores() {\n    scorePage = new ScorePage(new ScoreStore(SCORE_COLLECTION));\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594557376,
-      "updatedAt": 1795598018944
+      "updatedAt": 1796127457743
     },
     {
       "id": "mwvumzmqsn6jro",
@@ -1214,7 +1214,7 @@
       "code": "function openScorePageWithResult(points) {\n    if (!scorePage) return;\n    scorePage.showResult(points);\n    shiftPage('#page7');\n    // Wait for the slide to finish, then put the cursor in the name box.\n    // (preventScroll stops the browser from scrolling the half-hidden page.)\n    setTimeout(() => scorePage.nameInput.focus({ preventScroll: true }), SCORE_OPEN_DELAY_MS);\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594557410,
-      "updatedAt": 1795598018962
+      "updatedAt": 1796127457761
     },
     {
       "id": "mwvumzqkcn32j0",
@@ -1223,7 +1223,7 @@
       "code": "function openScoreBoard() {\n    if (!scorePage) return;\n    scorePage.showBoardOnly();\n    shiftPage('#page7');\n}",
       "description": "Extracted function from file",
       "createdAt": 1795594557548,
-      "updatedAt": 1795598018986
+      "updatedAt": 1796127457781
     },
     {
       "id": "mwvv11k7at9rwa",
@@ -1232,79 +1232,376 @@
       "code": "function isCanvasOnScreen(canvas) {\r\n    const page = canvas.closest('.page');\r\n    return page ? page.classList.contains('show') : canvas.offsetParent !== null;\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795595213095,
-      "updatedAt": 1795595213095
+      "updatedAt": 1796126882260
     },
     {
-      "id": "mx4lme3va338pw",
+      "id": "mx4mxrn9o541s4",
       "name": "preload",
       "type": "js",
-      "code": "function preload(){\r\n    gun = loadImage(\"./assest/Gun.png\");\r\n    sebs = loadImage(\"./assest/Sebman.png\");\r\n}\r",
+      "code": "function preload(){\n    gun = loadImage(\"./assest/Gun.png\");\n    sebs = loadImage(\"./assest/Sebman.png\");\n    explosion = loadImage(\"./assest/explotion-explode.gif\");\n}",
       "description": "Extracted function from file",
-      "createdAt": 1796123608555,
-      "updatedAt": 1796124654653
+      "createdAt": 1796125818933,
+      "updatedAt": 1796128920674
     },
     {
-      "id": "mx4lme4gzx5x5i",
+      "id": "mx4mxrnrauoq3m",
       "name": "Sebsetup",
       "type": "js",
-      "code": "function Sebsetup(){\r\n  dead = false;\r\n  shots = 6;\r\n  shotsH = document.getElementById(\"shotsH\");\r\n  shotsH.innerHTML = `<h2>${shots} shots</h2>`;\r\n  \r\n  canvas = createCanvas(canvasWidth(), windowHeight);\r\n  canvas.parent(document.getElementById(\"page6\"));\r\n  shoot = new SebShootingBall(160, 320, 80, gun, 6, 12, null, [true, true, true, true]);\r\n  SebOpps = [];\r\n  SebOpps.push(new SebBall(800, 500, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1000, 300, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1300, 100, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1500, 700, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n\r\n}\r",
+      "code": "function Sebsetup(){\n  dead = false;\n  shots = 6;\n  shotsH = document.getElementById(\"shotsH\");\n  shotsH.innerHTML = `<h2>${shots} shots</h2>`;\n  \n  canvas = createCanvas(canvasWidth(), windowHeight);\n  canvas.parent(document.getElementById(\"page6\"));\n  shoot = new SebShootingBall(160, 320, 80, gun, 6, 12, null, [true, true, true, true]);\n  SebOpps = [];\n  SebOpps.push(new SebBall(800, 500, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\n  SebOpps.push(new SebBall(1000, 300, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\n  SebOpps.push(new SebBall(1300, 100, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\n  SebOpps.push(new SebBall(1500, 700, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\n\n}",
       "description": "Extracted function from file",
-      "createdAt": 1796123608576,
-      "updatedAt": 1796124654690
+      "createdAt": 1796125818951,
+      "updatedAt": 1796128920701
     },
     {
-      "id": "mx4lzanbk12qpo",
+      "id": "mx4n7eo2ms8rxg",
+      "name": ":root",
+      "type": "css",
+      "code": ":root {\n    --ink: #000;\n    --paper: #fff;\n    --pink: #ffc0cb;\n    --gold: gold;\n    --orange: orange;\n    --grey: #bbb;\n\n    /* Corners with different radii look hand-drawn instead of perfectly round. */\n    --wobbly-card: 255px 15px 225px 15px / 15px 225px 15px 255px;\n    --wobbly-bar: 12px 4px 14px 5px / 5px 14px 4px 12px;\n    --wobbly-blob: 50% 45% 55% 50%;\n    --wobbly-switch: 30px 8px 28px 10px / 10px 28px 8px 30px;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126268674,
+      "updatedAt": 1796126404691
+    },
+    {
+      "id": "mx4n7f59r7l84f",
+      "name": ".switch input:checked+.switch-track",
+      "type": "css",
+      "code": ".switch input:checked+.switch-track {\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 4px, var(--gold) 4px 6px);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269293,
+      "updatedAt": 1796126405547
+    },
+    {
+      "id": "mx4n7f64cfin71",
+      "name": ".switch input:checked+.switch-track::before",
+      "type": "css",
+      "code": ".switch input:checked+.switch-track::before {\n    transform: translateX(46px);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269324,
+      "updatedAt": 1796126405564
+    },
+    {
+      "id": "mx4n7f71r2anrf",
+      "name": ".switch input:focus-visible+.switch-track",
+      "type": "css",
+      "code": ".switch input:focus-visible+.switch-track {\n    outline: 3px dashed var(--ink);\n    outline-offset: 3px;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269357,
+      "updatedAt": 1796126405587
+    },
+    {
+      "id": "mx4n7f7sohht9d",
+      "name": ".scores",
+      "type": "css",
+      "code": ".scores {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 1rem;\n    width: 100%;\n    padding-top: 2rem;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269384,
+      "updatedAt": 1796126405611
+    },
+    {
+      "id": "mx4n7f8qye072j",
+      "name": ".scores h1",
+      "type": "css",
+      "code": ".scores h1 {\n    font-size: 90px;\n    margin: 0;\n    line-height: 1;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269418,
+      "updatedAt": 1796126405645
+    },
+    {
+      "id": "mx4n7f9hi28vch",
+      "name": ".scores-intro",
+      "type": "css",
+      "code": ".scores-intro {\n    font-size: 26px;\n    transform: rotate(-1deg);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269445,
+      "updatedAt": 1796126405662
+    },
+    {
+      "id": "mx4n7fa7bu6z76",
+      "name": ".score-entry",
+      "type": "css",
+      "code": ".score-entry {\n    display: none;\n    grid-template-columns: auto 280px 160px;\n    align-items: center;\n    gap: 1rem;\n    padding: 4px 24px;\n    font-size: 30px;\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-card);\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 7px, var(--pink) 7px 9px);\n    box-shadow: 3px 3px 0 var(--ink);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269471,
+      "updatedAt": 1796126405680
+    },
+    {
+      "id": "mx4n7fb00c13e6",
+      "name": "#page7.has-result .score-entry",
+      "type": "css",
+      "code": "#page7.has-result .score-entry {\n    display: grid;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269500,
+      "updatedAt": 1796126405699
+    },
+    {
+      "id": "mx4n7fbws3qf6v",
+      "name": ".score-entry label",
+      "type": "css",
+      "code": ".score-entry label {\n    margin: 0;\n    font-size: 30px;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269532,
+      "updatedAt": 1796126405727
+    },
+    {
+      "id": "mx4n7fcrsede6u",
+      "name": ".score-entry input",
+      "type": "css",
+      "code": ".score-entry input {\n    width: 100%;\n    height: 48px;\n    padding: 0 12px;\n    font-size: 28px;\n    color: var(--ink);\n    background: var(--paper);\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-bar);\n    box-shadow: none;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269563,
+      "updatedAt": 1796126405764
+    },
+    {
+      "id": "mx4n7fd7kc4tgt",
+      "name": ".score-entry input:focus",
+      "type": "css",
+      "code": ".score-entry input:focus {\n    border: 3px solid var(--ink);\n    outline: 3px dashed var(--ink);\n    outline-offset: 3px;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269579,
+      "updatedAt": 1796126405791
+    },
+    {
+      "id": "mx4n7fdm3t90qa",
+      "name": ".score-status",
+      "type": "css",
+      "code": ".score-status {\n    min-height: 1.4em;\n    font-size: 24px;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269594,
+      "updatedAt": 1796126405829
+    },
+    {
+      "id": "mx4n7fdzyugwca",
+      "name": ".score-status.ok",
+      "type": "css",
+      "code": ".score-status.ok {\n    color: darkgreen;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269607,
+      "updatedAt": 1796126405850
+    },
+    {
+      "id": "mx4n7fece0pqo9",
+      "name": ".score-status.error",
+      "type": "css",
+      "code": ".score-status.error {\n    color: darkred;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269620,
+      "updatedAt": 1796126405880
+    },
+    {
+      "id": "mx4n7ferizm9hh",
+      "name": ".score-list",
+      "type": "css",
+      "code": ".score-list {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    width: 560px;\n    max-width: 90vw;\n    list-style: none;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269635,
+      "updatedAt": 1796126405912
+    },
+    {
+      "id": "mx4n7ff5kbczv5",
+      "name": ".score-row",
+      "type": "css",
+      "code": ".score-row {\n    display: grid;\n    grid-template-columns: 70px 1fr 110px;   /* rank | name | points */\n    align-items: center;\n    gap: 1rem;\n    padding: 2px 24px;\n    font-size: 26px;\n    border: 3px solid var(--ink);\n    border-radius: var(--wobbly-card);\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 7px, var(--pink) 7px 9px);\n    box-shadow: 3px 3px 0 var(--ink);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269649,
+      "updatedAt": 1796126405941
+    },
+    {
+      "id": "mx4n7ffkos4oib",
+      "name": ".score-row:nth-child(even)",
+      "type": "css",
+      "code": ".score-row:nth-child(even) {\n    transform: rotate(.6deg);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269664,
+      "updatedAt": 1796126405961
+    },
+    {
+      "id": "mx4n7fg0feavzn",
+      "name": ".score-row:nth-child(odd)",
+      "type": "css",
+      "code": ".score-row:nth-child(odd) {\n    transform: rotate(-.6deg);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269680,
+      "updatedAt": 1796126405979
+    },
+    {
+      "id": "mx4n7fgdgupj2c",
+      "name": ".score-row.mine",
+      "type": "css",
+      "code": ".score-row.mine {\n    background: repeating-linear-gradient(-45deg, var(--paper) 0 7px, var(--gold) 7px 9px);\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269693,
+      "updatedAt": 1796126406005
+    },
+    {
+      "id": "mx4n7fgracgnax",
+      "name": ".score-rank",
+      "type": "css",
+      "code": ".score-rank {\n    text-align: center;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269707,
+      "updatedAt": 1796126406032
+    },
+    {
+      "id": "mx4n7fh34w2hrz",
+      "name": ".score-name",
+      "type": "css",
+      "code": ".score-name {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269719,
+      "updatedAt": 1796126406059
+    },
+    {
+      "id": "mx4n7fhkotj06m",
+      "name": ".score-points",
+      "type": "css",
+      "code": ".score-points {\n    text-align: right;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269736,
+      "updatedAt": 1796126406080
+    },
+    {
+      "id": "mx4n7fhxm9vua6",
+      "name": ".score-message",
+      "type": "css",
+      "code": ".score-message {\n    font-size: 24px;\n    text-align: center;\n}",
+      "description": "Extracted rule from file",
+      "createdAt": 1796126269749,
+      "updatedAt": 1796126406096
+    },
+    {
+      "id": "mx4nam4ix9yurx",
       "name": "SebBall",
       "type": "js",
-      "code": "class SebBall {\r\n  constructor(x, y, r, img, col, xSpeed, ySpeed, bounds){ \r\n    this.diam = r\r\n    this.velocity = createVector(xSpeed || 0, ySpeed || 0)\r\n    this.position = createVector(x, y)\r\n    this.img = img\r\n    this.col = col\r\n    if(img) this.img = img\r\n    if(col) this.col = col\r\n    this.bounds = bounds || [false, false, false, false]\r\n    this.mass = this.diam\r\n    this.fixed = false\r\n  }\r\n  update(){\r\n    this.position.add(this.velocity)\r\n    if(this.position.x < 160){\r\n      dead = true\r\n    }\r\n  }\r\n  show(){\r\n    if(this.img){\r\n      imageMode(CENTER)\r\n      image(this.img, this.position.x, this.position.y, this.diam, this.diam)\r\n    }else if(this.col){\r\n      noStroke()\r\n      fill(this.col)\r\n      circle(this.position.x, this.position.y, this.diam)\r\n      \r\n    }\r\n  }\r\n  constrain(){\r\n    var r = this.diam / 2\r\n    var b = this.bounds\r\n    if(b[0] && this.position.x < r){\r\n      this.position.x = r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[1] && this.position.x > width - r){\r\n      this.position.x = width - r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[2] && this.position.y < r){\r\n      this.position.y = r\r\n      this.velocity.y *= -1\r\n    }\r\n    if(b[3] && this.position.y > height - r){\r\n      this.position.y = height - r\r\n      this.velocity.y *= -1\r\n    }\r\n  }\r\n  hit(anotherBall){\r\n    var b = anotherBall\r\n    var totalR = (this.diam + b.diam) / 2\r\n    var d = dist(this.position.x, this.position.y, b.position.x, b.position.y)\r\n    return d <= totalR\r\n  }\r\n  destruct(SebOpp){\r\n    this.velocity = createVector(0, 0)\r\n  }\r\n\r\n}\r",
+      "code": "class SebBall {\r\n  constructor(x, y, r, img, col, xSpeed, ySpeed, bounds){ \r\n    this.diam = r\r\n    this.velocity = createVector(xSpeed || 0, ySpeed || 0)\r\n    this.position = createVector(x, y)\r\n    this.img = img\r\n    this.col = col\r\n    if(img) this.img = img\r\n    if(col) this.col = col\r\n    this.bounds = bounds || [false, false, false, false]\r\n    this.mass = this.diam\r\n    this.fixed = false\r\n    this.exploding = false\r\n    this.destroyed = false\r\n    this.explosionStartedAt = 0\r\n  }\r\n  update(){\r\n    if(this.exploding){\r\n      if(millis() - this.explosionStartedAt >= 1000){\r\n        this.destroyed = true\r\n      }\r\n      return\r\n    }\r\n    this.position.add(this.velocity)\r\n    if(this.position.x < 160){\r\n      dead = true\r\n    }\r\n  }\r\n  show(){\r\n    if(this.img){\r\n      imageMode(CENTER)\r\n      image(this.img, this.position.x, this.position.y, this.diam, this.diam)\r\n    }else if(this.col){\r\n      noStroke()\r\n      fill(this.col)\r\n      circle(this.position.x, this.position.y, this.diam)\r\n      \r\n    }\r\n  }\r\n  constrain(){\r\n    var r = this.diam / 2\r\n    var b = this.bounds\r\n    if(b[0] && this.position.x < r){\r\n      this.position.x = r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[1] && this.position.x > width - r){\r\n      this.position.x = width - r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[2] && this.position.y < r){\r\n      this.position.y = r\r\n      this.velocity.y *= -1\r\n    }\r\n    if(b[3] && this.position.y > height - r){\r\n      this.position.y = height - r\r\n      this.velocity.y *= -1\r\n    }\r\n  }\r\n  hit(anotherBall){\r\n    var b = anotherBall\r\n    var totalR = (this.diam + b.diam) / 2\r\n    var d = dist(this.position.x, this.position.y, b.position.x, b.position.y)\r\n    return d <= totalR\r\n  }\r\n  destruct(SebOpp){\r\n    if(this.exploding) return\r\n    this.velocity = createVector(0, 0)\r\n    this.img = explosion\r\n    this.exploding = true\r\n    this.explosionStartedAt = millis()\r\n  }\r\n\r\n}\r",
       "description": "Extracted class from file",
-      "createdAt": 1796124210599,
-      "updatedAt": 1796124654181
+      "createdAt": 1796126418306,
+      "updatedAt": 1796126418306
     },
     {
-      "id": "mx4lzanrwi9jjh",
+      "id": "mx4nam4z6o3go2",
       "name": "SebMovingBall",
       "type": "js",
       "code": "class SebMovingBall extends SebBall{\r\n  constructor(x, y, r, img, speed, col, bounds){\r\n    super(x, y, r, img, col, 0, 0, bounds)\r\n    this.speed = speed\r\n    this.heading = createVector(1, 0)\r\n  }\r\n\r\n  forward(){\r\n    this.velocity.set(this.heading.y * this.speed, this.heading.x * this.speed)\r\n  }\r\n  back(){\r\n    this.velocity.set(this.heading.y * -this.speed, this.heading.x * -this.speed)\r\n  }\r\n  stop(){\r\n    this.velocity.set(0)\r\n  }\r\n\r\n  update(){\r\n    this.heading.normalize()\r\n    super.update()\r\n  }\r\n\r\n  show(){\r\n    super.show()\r\n    var tip = this.heading.copy().setMag(this.diam)\r\n    stroke(0)\r\n    strokeWeight(3)\r\n    line(this.position.x, this.position.y, this.position.x + tip.x, this.position.y + tip.y)\r\n  }\r\n}\r",
       "description": "Extracted class from file",
-      "createdAt": 1796124210615,
-      "updatedAt": 1796124654257
+      "createdAt": 1796126418323,
+      "updatedAt": 1796126418323
     },
     {
-      "id": "mx4lzao8t6opxf",
+      "id": "mx4nam5fegie6u",
       "name": "SebShootingBall",
       "type": "js",
       "code": "class SebShootingBall extends SebMovingBall{\r\n  constructor(x, y, r, img, speed, bulletSpeed, col, bounds){\r\n    super(x, y, r, img, speed, col, bounds)\r\n    this.bulletSpeed = bulletSpeed\r\n    this.bullets = []\r\n  }\r\n\r\n  shoot(){\r\n    if(shots > 0){\r\n      this.bullets.push(new SebBullet(\r\n        this.position.x + this.heading.x * this.diam,\r\n        this.position.y + this.heading.y * this.diam,\r\n        this.heading,\r\n        this.bulletSpeed,\r\n        this.col\r\n      ))\r\n      shots -= 1\r\n      shotsH.innerHTML = `<h2>${shots} shots</h2>`\r\n    }\r\n  }\r\n\r\n  update(){\r\n    super.update()\r\n    this.bullets.map(b => b.update())\r\n    this.bullets = this.bullets.filter(b => !b.isGone())\r\n  }\r\n\r\n  show(){\r\n    super.show()\r\n    this.bullets.map(b => b.show())\r\n  }\r\n}\r",
       "description": "Extracted class from file",
-      "createdAt": 1796124210632,
-      "updatedAt": 1796124654305
+      "createdAt": 1796126418339,
+      "updatedAt": 1796126418339
     },
     {
-      "id": "mx4lzaomr58k5m",
+      "id": "mx4nam5vkz6j3w",
       "name": "SebBullet",
       "type": "js",
-      "code": "class SebBullet extends Ball{\r\n  constructor(x, y, heading, speed, col){\r\n    super(x, y, 16, null, col || '#111', heading.x * speed, heading.y * speed)\r\n  }\r\n\r\n  isGone(){\r\n    return this.position.x < 0 || this.position.x > width || this.position.y < 0 || this.position.y > height\r\n  }\r\n}\r",
+      "code": "class SebBullet extends CanvasItem {\r\n    static layer = 4;\r\n\r\n    constructor(canvasId, x, y) {\r\n        super(canvasId, 'SebBullet');\r\n        this.x = x;\r\n        this.y = y;\r\n        this.diameter = 18;\r\n        this.speed = 760;\r\n        this.destroyed = false;\r\n        this.seed = Math.floor(Math.random() * 2 ** 31);\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    update(deltaTime) {\r\n        this.x += this.speed * deltaTime;\r\n        if (this.x > this.canvas.width + 30) this.destroyed = true;\r\n    }\r\n\r\n    hit(target) {\r\n        return !target.destroyed &&\r\n            !target.exploding &&\r\n            Math.hypot(this.x - target.x, this.y - target.y) < (this.diameter + target.diameter) / 2;\r\n    }\r\n\r\n    paint() {\r\n        this.roughCanvas.circle(this.x, this.y, this.diameter, {\r\n            fill: '#111',\r\n            fillStyle: 'hachure',\r\n            seed: this.seed\r\n        });\r\n    }\r\n}\r",
       "description": "Extracted class from file",
-      "createdAt": 1796124210646,
-      "updatedAt": 1796124654323
+      "createdAt": 1796126418355,
+      "updatedAt": 1796127760238
     },
     {
-      "id": "mx4lzappvts7ov",
+      "id": "mx4nam6vwkm7mx",
       "name": "steer",
       "type": "js",
       "code": "function steer(b){\r\n    if(keyIsDown(DOWN_ARROW)) b.forward()\r\n    if(keyIsDown(83)) b.forward()\r\n    if(keyIsDown(UP_ARROW)) b.back()\r\n    if(keyIsDown(87)) b.back()\r\n    if(!keyIsDown(87) && !keyIsDown(83) && !keyIsDown(UP_ARROW) && !keyIsDown(DOWN_ARROW)) b.stop()\r\n    \r\n}\r",
       "description": "Extracted function from file",
-      "createdAt": 1796124210685,
-      "updatedAt": 1796124654429
+      "createdAt": 1796126418391,
+      "updatedAt": 1796126418391
     },
     {
-      "id": "mx4lzaqamni095",
+      "id": "mx4nam7926w9pz",
       "name": "keyPressed",
       "type": "js",
       "code": "function keyPressed(){\r\n    if(currentPage == '#page6' && key == ' ') shoot.shoot()\r\n    if(keyCode == UP_ARROW || keyCode == DOWN_ARROW || keyCode == LEFT_ARROW || keyCode == RIGHT_ARROW) return false\r\n}",
       "description": "Extracted function from file",
-      "createdAt": 1796124210706,
-      "updatedAt": 1796124654483
+      "createdAt": 1796126418405,
+      "updatedAt": 1796126418405
+    },
+    {
+      "id": "mx4nbhqvauzegw",
+      "name": "Sebreset",
+      "type": "js",
+      "code": "function Sebreset() {\r\n    if (sebShooterGame) sebShooterGame.restart();\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126459287,
+      "updatedAt": 1796127760323
+    },
+    {
+      "id": "mx4nbhsla9nwy7",
+      "name": "startRun",
+      "type": "js",
+      "code": "function startRun() {\r\n    rowOfGames = shuffle(['4', '5', '6']); // shuffle() is a p5.js function\r\n    runScore = 0;\r\n    openNextMinigame();\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126459349,
+      "updatedAt": 1796127049395
+    },
+    {
+      "id": "mx4nbht6t7a9j1",
+      "name": "finishMinigame",
+      "type": "js",
+      "code": "function finishMinigame(points = 0) {\r\n    runScore += points;\r\n    rowOfGames.shift();\r\n    openNextMinigame();\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126459370,
+      "updatedAt": 1796127049412
+    },
+    {
+      "id": "mx4nbhu5ik9z2l",
+      "name": "openNextMinigame",
+      "type": "js",
+      "code": "function openNextMinigame() {\r\n    document.getElementById('page2').classList.remove('hidden'); // window.onload hid it\r\n    shiftPage('#page2');\r\n\r\n    setTimeout(() => {\r\n        if (rowOfGames.length === 0) {\r\n            openFinalPage();\r\n            return;\r\n        }\r\n        const pageNumber = rowOfGames[0];\r\n        if (pageNumber === '4') mazeGame.restart();       // maze.js\r\n        if (pageNumber === '5') fillHolesGame.restart();  // fillholes.js\r\n        if (pageNumber === '6') Sebreset();               // above\r\n        shiftPage('#page' + pageNumber);\r\n    }, LOAD_SCREEN_MS);\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126459405,
+      "updatedAt": 1796127049431
+    },
+    {
+      "id": "mx4nbhuwhw83nu",
+      "name": "openFinalPage",
+      "type": "js",
+      "code": "function openFinalPage() {\r\n    document.getElementById('finalScore').textContent = `Total score: ${runScore} points`;\r\n    shiftPage('#page8');\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126459432,
+      "updatedAt": 1796127049447
+    },
+    {
+      "id": "mx4ng2pdrn0t79",
+      "name": "SebTarget",
+      "type": "js",
+      "code": "class SebTarget extends CanvasItem {\r\n    static layer = 2;\r\n\r\n    constructor(canvasId, x, y, speed) {\r\n        super(canvasId, 'SebTarget');\r\n        this.x = x;\r\n        this.y = y;\r\n        this.diameter = 82;\r\n        this.speed = speed;\r\n        this.seed = Math.floor(Math.random() * 2 ** 31);\r\n        this.exploding = false;\r\n        this.destroyed = false;\r\n        this.explosionAt = 0;\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    update(deltaTime) {\r\n        if (this.exploding) {\r\n            if (performance.now() - this.explosionAt >= SEB_EXPLOSION_DURATION_MS) this.destroyed = true;\r\n            return;\r\n        }\r\n        // Targets travel left toward the gun.\r\n        this.x += this.speed * deltaTime;\r\n    }\r\n\r\n    destruct() {\r\n        if (this.exploding) return;\r\n        this.exploding = true;\r\n        this.explosionAt = performance.now();\r\n    }\r\n\r\n    paint() {\r\n        const radius = this.diameter / 2;\r\n        if (this.exploding) {\r\n            const elapsed = performance.now() - this.explosionAt;\r\n            // Canvas drawImage does not advance p5 GIF frames, so select one on each redraw.\r\n            if (typeof explosion !== 'undefined' && typeof explosion.numFrames === 'function' &&\r\n                typeof explosion.setFrame === 'function') {\r\n                const frameCount = explosion.numFrames();\r\n                if (frameCount > 1) {\r\n                    const frame = Math.min(\r\n                        frameCount - 1,\r\n                        Math.floor(elapsed / SEB_EXPLOSION_DURATION_MS * frameCount)\r\n                    );\r\n                    explosion.setFrame(frame);\r\n                }\r\n            }\r\n            const explosionSource = sebImageSource(typeof explosion !== 'undefined' ? explosion : null);\r\n            if (explosionSource) {\r\n                this.context.save();\r\n                this.context.drawImage(\r\n                    explosionSource,\r\n                    this.x - radius,\r\n                    this.y - radius,\r\n                    this.diameter,\r\n                    this.diameter\r\n                );\r\n                this.context.restore();\r\n            }\r\n            return;\r\n        }\r\n\r\n        const sebSource = sebImageSource(typeof sebs !== 'undefined' ? sebs : null);\r\n        if (sebSource) {\r\n            this.context.save();\r\n            this.context.drawImage(\r\n                sebSource,\r\n                this.x - radius,\r\n                this.y - radius,\r\n                this.diameter,\r\n                this.diameter\r\n            );\r\n            this.context.restore();\r\n        }\r\n\r\n        void radius;\r\n    }\r\n\r\n    containsPoint() {\r\n        return false;\r\n    }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796126673073,
+      "updatedAt": 1796127760216
+    },
+    {
+      "id": "mx4ng2qgk9obd4",
+      "name": "SebGun",
+      "type": "js",
+      "code": "class SebGun extends CanvasItem {\r\n    static layer = 3;\r\n\r\n    constructor(canvasId, game) {\r\n        super(canvasId, 'SebGun');\r\n        this.game = game;\r\n        this.x = 160;\r\n        this.y = 500;\r\n        this.speed = 280;\r\n        this.keys = new Set();\r\n        this.seed = 481516;\r\n        this.bindKeys();\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    bindKeys() {\r\n        window.addEventListener('keydown', event => {\r\n            // Ignore input while another page is active.\r\n            if (!isCanvasOnScreen(this.canvas)) return;\r\n            const key = event.key.toLowerCase();\r\n            if (['arrowup', 'arrowdown', 'w', 's'].includes(key)) {\r\n                event.preventDefault();\r\n                this.keys.add(key);\r\n                this.game.startAnimation();\r\n            }\r\n            if (event.code === 'Space') {\r\n                event.preventDefault();\r\n                if (event.repeat) return;\r\n                this.game.shoot();\r\n            }\r\n        });\r\n        window.addEventListener('keyup', event => this.keys.delete(event.key.toLowerCase()));\r\n        window.addEventListener('blur', () => this.keys.clear());\r\n    }\r\n\r\n    update(deltaTime) {\r\n        // Opposing keys cancel out; clamp movement so the gun stays on screen.\r\n        const up = this.keys.has('arrowup') || this.keys.has('w');\r\n        const down = this.keys.has('arrowdown') || this.keys.has('s');\r\n        const direction = (down ? 1 : 0) - (up ? 1 : 0);\r\n        this.y += direction * this.speed * deltaTime;\r\n        this.y = Math.max(90, Math.min(this.canvas.height - 90, this.y));\r\n    }\r\n\r\n    shoot() {\r\n        if (this.game.done || this.game.shots <= 0) return;\r\n        this.game.shots--;\r\n        this.game.bullets.push(new SebBullet(this.canvas.id, this.x + 82, this.y));\r\n        this.game.updateShots();\r\n        this.game.startAnimation();\r\n    }\r\n\r\n    paint() {\r\n        const gunSource = sebImageSource(typeof gun !== 'undefined' ? gun : null);\r\n        if (gunSource) {\r\n            this.context.save();\r\n            this.context.drawImage(\r\n                gunSource,\r\n                this.x - 55,\r\n                this.y - 55,\r\n                150,\r\n                110\r\n            );\r\n            this.context.restore();\r\n        }\r\n    }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796126673112,
+      "updatedAt": 1796127760259
+    },
+    {
+      "id": "mx4ng2r1jrs0he",
+      "name": "SebShooterGame",
+      "type": "js",
+      "code": "class SebShooterGame extends MiniGame {\r\n    setup() {\r\n        // The game loop starts on restart(), when this minigame is selected.\r\n        this.done = false;\r\n        this.shots = 6;\r\n        this.targets = [];\r\n        this.bullets = [];\r\n        this.lastTimestamp = 0;\r\n        this.animationId = null;\r\n        this.targetKilled = 0;\r\n\r\n        this.gun = new SebGun(this.canvasId, this);\r\n        new TextLabel(this.canvasId, () => `Shots: ${this.shots}`, 840, 58, {\r\n            size: 34, align: 'right'\r\n        });\r\n        new TextLabel(this.canvasId, () => this.done ? 'Round over' : 'Aim with W/S or arrows  |  Shoot with Space',\r\n            500, 950, { size: 28, align: 'center' });\r\n    }\r\n\r\n    restart() {\r\n        this.done = false;\r\n        this.shots = 6;\r\n        this.targetKilled = 0;\r\n        this.gun.keys.clear();\r\n        this.gun.y = 500;\r\n\r\n        for (const target of this.targets) target.unregister();\r\n        for (const bullet of this.bullets) bullet.unregister();\r\n        this.targets = [];\r\n        this.bullets = [];\r\n\r\n        const placements = [\r\n            [820, 160, -95],\r\n            [940, 330, -115],\r\n            [820, 610, -105],\r\n            [940, 820, -125]\r\n        ];\r\n        for (const [x, y, speed] of placements) {\r\n            this.targets.push(new SebTarget(this.canvasId, x, y, speed));\r\n        }\r\n\r\n        this.updateShots();\r\n        this.gun.redraw();\r\n        this.startAnimation();\r\n    }\r\n\r\n    updateShots() {\r\n        const label = document.getElementById('shotsH');\r\n        if (label) label.textContent = `${this.shots} shots`;\r\n    }\r\n\r\n    shoot() {\r\n        this.gun.shoot();\r\n    }\r\n\r\n    startAnimation() {\r\n        if (this.animationId !== null) return;\r\n        this.lastTimestamp = 0;\r\n        this.animationId = requestAnimationFrame(timestamp => this.animate(timestamp));\r\n    }\r\n\r\n    animate(timestamp) {\r\n        const deltaTime = this.lastTimestamp === 0\r\n            ? 0\r\n            // Cap long pauses so returning to the tab cannot teleport game objects.\r\n            : Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);\r\n        this.lastTimestamp = timestamp;\r\n\r\n        if (isCanvasOnScreen(this.gun.canvas) && !this.done) {\r\n            this.update(deltaTime);\r\n        }\r\n        this.gun.redraw();\r\n\r\n        if (!this.done) {\r\n            this.animationId = requestAnimationFrame(nextTimestamp => this.animate(nextTimestamp));\r\n        } else {\r\n            this.animationId = null;\r\n        }\r\n    }\r\n\r\n    update(deltaTime) {\r\n        this.gun.update(deltaTime);\r\n\r\n        for (const target of this.targets) target.update(deltaTime);\r\n        for (const bullet of this.bullets) bullet.update(deltaTime);\r\n\r\n        for (const bullet of this.bullets) {\r\n            if (bullet.destroyed) continue;\r\n            for (const target of this.targets) {\r\n                if (bullet.hit(target)) {\r\n                    target.destruct();\r\n                    bullet.destroyed = true;\r\n                    this.targetKilled++;\r\n                    break;\r\n                }\r\n            }\r\n        }\r\n\r\n        for (const bullet of this.bullets) {\r\n            if (bullet.destroyed) bullet.unregister();\r\n        }\r\n        this.bullets = this.bullets.filter(bullet => !bullet.destroyed);\r\n\r\n        for (const target of this.targets) {\r\n            if (!target.exploding && target.x - target.diameter / 2 < 160) {\r\n                this.finishRound();\r\n                return;\r\n            }\r\n        }\r\n\r\n        for (const target of this.targets) {\r\n            if (target.destroyed) target.unregister();\r\n        }\r\n        this.targets = this.targets.filter(target => !target.destroyed);\r\n\r\n        if (this.targets.length === 0) {\r\n            this.finishRound();\r\n            return;\r\n        }\r\n\r\n        if (this.shots === 0 && this.bullets.length === 0 &&\r\n            !this.targets.some(target => target.exploding)) {\r\n            this.finishRound();\r\n        }\r\n    }\r\n\r\n    finishRound() {\r\n        if (this.done) return;\r\n        this.done = true;\r\n        playSound();\r\n        // Award points only for targets that were hit.\r\n        finishMinigame(this.targetKilled * SEB_POINTS_PER_KILL);\r\n    }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796126673133,
+      "updatedAt": 1796127760281
+    },
+    {
+      "id": "mx4nkpehrousmr",
+      "name": "sebImageSource",
+      "type": "js",
+      "code": "function sebImageSource(image) {\r\n    if (!image) return null;\r\n    if (image.canvas) return image.canvas;\r\n    if (image.elt) return image.elt;\r\n    return image;\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796126889113,
+      "updatedAt": 1796127760193
     }
   ]
 }

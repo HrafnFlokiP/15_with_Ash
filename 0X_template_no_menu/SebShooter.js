@@ -1,199 +1,354 @@
+// =============================================================================
+// SebShooter.js - hand-drawn target shooter (page 6)
+//
+// The game uses the shared CanvasItem/MiniGame classes for rough.js rendering.
+// Move the gun with W/S or the up/down arrows, then press Space to fire.
+// Destroying a Seb earns points; letting one reach the gun ends the round.
+// =============================================================================
 
-var shoot
-var canvas
-var SebOpps = []
-var dead
-var shots
+// Scoring is shared with the final-score calculation in scores.js.
+const SEB_POINTS_PER_KILL = 250;
+const SEB_COUNT = 4;
+const SEB_EXPLOSION_DURATION_MS = 1000;
 
+let sebShooterGame = null;
 
-class SebBall {
-  constructor(x, y, r, img, col, xSpeed, ySpeed, bounds){ 
-    this.diam = r
-    this.velocity = createVector(xSpeed || 0, ySpeed || 0)
-    this.position = createVector(x, y)
-    this.img = img
-    this.col = col
-    if(img) this.img = img
-    if(col) this.col = col
-    this.bounds = bounds || [false, false, false, false]
-    this.mass = this.diam
-    this.fixed = false
-    this.exploding = false
-    this.destroyed = false
-    this.explosionStartedAt = 0
-  }
-  update(){
-    if(this.exploding){
-      if(millis() - this.explosionStartedAt >= 1000){
-        this.destroyed = true
-      }
-      return
-    }
-    this.position.add(this.velocity)
-    if(this.position.x < 160){
-      dead = true
-    }
-  }
-  show(){
-    if(this.img){
-      imageMode(CENTER)
-      image(this.img, this.position.x, this.position.y, this.diam, this.diam)
-    }else if(this.col){
-      noStroke()
-      fill(this.col)
-      circle(this.position.x, this.position.y, this.diam)
-      
-    }
-  }
-  constrain(){
-    var r = this.diam / 2
-    var b = this.bounds
-    if(b[0] && this.position.x < r){
-      this.position.x = r
-      this.velocity.x *= -1
-    }
-    if(b[1] && this.position.x > width - r){
-      this.position.x = width - r
-      this.velocity.x *= -1
-    }
-    if(b[2] && this.position.y < r){
-      this.position.y = r
-      this.velocity.y *= -1
-    }
-    if(b[3] && this.position.y > height - r){
-      this.position.y = height - r
-      this.velocity.y *= -1
-    }
-  }
-  hit(anotherBall){
-    var b = anotherBall
-    var totalR = (this.diam + b.diam) / 2
-    var d = dist(this.position.x, this.position.y, b.position.x, b.position.y)
-    return d <= totalR
-  }
-  destruct(SebOpp){
-    if(this.exploding) return
-    this.velocity = createVector(0, 0)
-    this.img = explosion
-    this.exploding = true
-    this.explosionStartedAt = millis()
-  }
-
+// p5 images can expose their drawable canvas through different properties.
+function sebImageSource(image) {
+    if (!image) return null;
+    if (image.canvas) return image.canvas;
+    if (image.elt) return image.elt;
+    return image;
 }
 
-class SebMovingBall extends SebBall{
-  constructor(x, y, r, img, speed, col, bounds){
-    super(x, y, r, img, col, 0, 0, bounds)
-    this.speed = speed
-    this.heading = createVector(1, 0)
-  }
+class SebTarget extends CanvasItem {
+    static layer = 2;
 
-  forward(){
-    this.velocity.set(this.heading.y * this.speed, this.heading.x * this.speed)
-  }
-  back(){
-    this.velocity.set(this.heading.y * -this.speed, this.heading.x * -this.speed)
-  }
-  stop(){
-    this.velocity.set(0)
-  }
-
-  update(){
-    this.heading.normalize()
-    super.update()
-  }
-
-  show(){
-    super.show()
-    var tip = this.heading.copy().setMag(this.diam)
-    stroke(0)
-    strokeWeight(3)
-    line(this.position.x, this.position.y, this.position.x + tip.x, this.position.y + tip.y)
-  }
-}
-
-class SebShootingBall extends SebMovingBall{
-  constructor(x, y, r, img, speed, bulletSpeed, col, bounds){
-    super(x, y, r, img, speed, col, bounds)
-    this.bulletSpeed = bulletSpeed
-    this.bullets = []
-  }
-
-  shoot(){
-    if(shots > 0){
-      this.bullets.push(new SebBullet(
-        this.position.x + this.heading.x * this.diam,
-        this.position.y + this.heading.y * this.diam,
-        this.heading,
-        this.bulletSpeed,
-        this.col
-      ))
-      shots -= 1
-      shotsH.innerHTML = `<h2>${shots} shots</h2>`
+    constructor(canvasId, x, y, speed) {
+        super(canvasId, 'SebTarget');
+        this.x = x;
+        this.y = y;
+        this.diameter = 82;
+        this.speed = speed;
+        this.seed = Math.floor(Math.random() * 2 ** 31);
+        this.exploding = false;
+        this.destroyed = false;
+        this.explosionAt = 0;
     }
-  }
 
-  update(){
-    super.update()
-    this.bullets.map(b => b.update())
-    this.bullets = this.bullets.filter(b => !b.isGone())
-  }
+    bindEvents() {}
 
-  show(){
-    super.show()
-    this.bullets.map(b => b.show())
-  }
-}
+    update(deltaTime) {
+        if (this.exploding) {
+            if (performance.now() - this.explosionAt >= SEB_EXPLOSION_DURATION_MS) this.destroyed = true;
+            return;
+        }
+        // Targets travel left toward the gun.
+        this.x += this.speed * deltaTime;
+    }
 
-class SebBullet extends Ball{
-  constructor(x, y, heading, speed, col){
-    super(x, y, 16, null, col || '#111', heading.x * speed, heading.y * speed)
-  }
+    destruct() {
+        if (this.exploding) return;
+        this.exploding = true;
+        this.explosionAt = performance.now();
+    }
 
-  isGone(){
-    return this.position.x < 0 || this.position.x > width || this.position.y < 0 || this.position.y > height
-  }
-}
+    paint() {
+        const radius = this.diameter / 2;
+        if (this.exploding) {
+            const elapsed = performance.now() - this.explosionAt;
+            // Canvas drawImage does not advance p5 GIF frames, so select one on each redraw.
+            if (typeof explosion !== 'undefined' && typeof explosion.numFrames === 'function' &&
+                typeof explosion.setFrame === 'function') {
+                const frameCount = explosion.numFrames();
+                if (frameCount > 1) {
+                    const frame = Math.min(
+                        frameCount - 1,
+                        Math.floor(elapsed / SEB_EXPLOSION_DURATION_MS * frameCount)
+                    );
+                    explosion.setFrame(frame);
+                }
+            }
+            const explosionSource = sebImageSource(typeof explosion !== 'undefined' ? explosion : null);
+            if (explosionSource) {
+                this.context.save();
+                this.context.drawImage(
+                    explosionSource,
+                    this.x - radius,
+                    this.y - radius,
+                    this.diameter,
+                    this.diameter
+                );
+                this.context.restore();
+            }
+            return;
+        }
 
+        const sebSource = sebImageSource(typeof sebs !== 'undefined' ? sebs : null);
+        if (sebSource) {
+            this.context.save();
+            this.context.drawImage(
+                sebSource,
+                this.x - radius,
+                this.y - radius,
+                this.diameter,
+                this.diameter
+            );
+            this.context.restore();
+        }
 
-function draw(){
-    if(currentPage == '#page6'){
-        background('peachpuff')
-        
-        steer(shoot)
-        shoot.update()
-        shoot.constrain()
+        void radius;
+    }
 
-        SebOpps.forEach(n => {
-          n.show()
-          n.update()
-        })
-        SebOpps = SebOpps.filter(n => !n.destroyed)
-        
-
-        shoot.bullets.map(b => {
-            SebOpps.forEach(n => {
-              if(b.hit(n)){
-                n.destruct(b)
-              }
-            })
-        })
-        shoot.show()
+    containsPoint() {
+        return false;
     }
 }
 
+class SebBullet extends CanvasItem {
+    static layer = 4;
 
-function steer(b){
-    if(keyIsDown(DOWN_ARROW)) b.forward()
-    if(keyIsDown(83)) b.forward()
-    if(keyIsDown(UP_ARROW)) b.back()
-    if(keyIsDown(87)) b.back()
-    if(!keyIsDown(87) && !keyIsDown(83) && !keyIsDown(UP_ARROW) && !keyIsDown(DOWN_ARROW)) b.stop()
-    
+    constructor(canvasId, x, y) {
+        super(canvasId, 'SebBullet');
+        this.x = x;
+        this.y = y;
+        this.diameter = 18;
+        this.speed = 760;
+        this.destroyed = false;
+        this.seed = Math.floor(Math.random() * 2 ** 31);
+    }
+
+    bindEvents() {}
+
+    update(deltaTime) {
+        this.x += this.speed * deltaTime;
+        if (this.x > this.canvas.width + 30) this.destroyed = true;
+    }
+
+    hit(target) {
+        return !target.destroyed &&
+            !target.exploding &&
+            Math.hypot(this.x - target.x, this.y - target.y) < (this.diameter + target.diameter) / 2;
+    }
+
+    paint() {
+        this.roughCanvas.circle(this.x, this.y, this.diameter, {
+            fill: '#111',
+            fillStyle: 'hachure',
+            seed: this.seed
+        });
+    }
 }
 
+class SebGun extends CanvasItem {
+    static layer = 3;
 
-function keyPressed(){
-    if(currentPage == '#page6' && key == ' ') shoot.shoot()
-    if(keyCode == UP_ARROW || keyCode == DOWN_ARROW || keyCode == LEFT_ARROW || keyCode == RIGHT_ARROW) return false
+    constructor(canvasId, game) {
+        super(canvasId, 'SebGun');
+        this.game = game;
+        this.x = 160;
+        this.y = 500;
+        this.speed = 280;
+        this.keys = new Set();
+        this.seed = 481516;
+        this.bindKeys();
+    }
+
+    bindEvents() {}
+
+    bindKeys() {
+        window.addEventListener('keydown', event => {
+            // Ignore input while another page is active.
+            if (!isCanvasOnScreen(this.canvas)) return;
+            const key = event.key.toLowerCase();
+            if (['arrowup', 'arrowdown', 'w', 's'].includes(key)) {
+                event.preventDefault();
+                this.keys.add(key);
+                this.game.startAnimation();
+            }
+            if (event.code === 'Space') {
+                event.preventDefault();
+                if (event.repeat) return;
+                this.game.shoot();
+            }
+        });
+        window.addEventListener('keyup', event => this.keys.delete(event.key.toLowerCase()));
+        window.addEventListener('blur', () => this.keys.clear());
+    }
+
+    update(deltaTime) {
+        // Opposing keys cancel out; clamp movement so the gun stays on screen.
+        const up = this.keys.has('arrowup') || this.keys.has('w');
+        const down = this.keys.has('arrowdown') || this.keys.has('s');
+        const direction = (down ? 1 : 0) - (up ? 1 : 0);
+        this.y += direction * this.speed * deltaTime;
+        this.y = Math.max(90, Math.min(this.canvas.height - 90, this.y));
+    }
+
+    shoot() {
+        if (this.game.done || this.game.shots <= 0) return;
+        this.game.shots--;
+        this.game.bullets.push(new SebBullet(this.canvas.id, this.x + 82, this.y));
+        this.game.updateShots();
+        this.game.startAnimation();
+    }
+
+    paint() {
+        const gunSource = sebImageSource(typeof gun !== 'undefined' ? gun : null);
+        if (gunSource) {
+            this.context.save();
+            this.context.drawImage(
+                gunSource,
+                this.x - 55,
+                this.y - 55,
+                150,
+                110
+            );
+            this.context.restore();
+        }
+    }
+}
+
+class SebShooterGame extends MiniGame {
+    setup() {
+        // The game loop starts on restart(), when this minigame is selected.
+        this.done = false;
+        this.shots = 6;
+        this.targets = [];
+        this.bullets = [];
+        this.lastTimestamp = 0;
+        this.animationId = null;
+        this.targetKilled = 0;
+
+        this.gun = new SebGun(this.canvasId, this);
+        new TextLabel(this.canvasId, () => `Shots: ${this.shots}`, 840, 58, {
+            size: 34, align: 'right'
+        });
+        new TextLabel(this.canvasId, () => this.done ? 'Round over' : 'Aim with W/S or arrows  |  Shoot with Space',
+            500, 950, { size: 28, align: 'center' });
+    }
+
+    restart() {
+        this.done = false;
+        this.shots = 6;
+        this.targetKilled = 0;
+        this.gun.keys.clear();
+        this.gun.y = 500;
+
+        for (const target of this.targets) target.unregister();
+        for (const bullet of this.bullets) bullet.unregister();
+        this.targets = [];
+        this.bullets = [];
+
+        const placements = [
+            [820, 160, -95],
+            [940, 330, -115],
+            [820, 610, -105],
+            [940, 820, -125]
+        ];
+        for (const [x, y, speed] of placements) {
+            this.targets.push(new SebTarget(this.canvasId, x, y, speed));
+        }
+
+        this.updateShots();
+        this.gun.redraw();
+        this.startAnimation();
+    }
+
+    updateShots() {
+        const label = document.getElementById('shotsH');
+        if (label) label.textContent = `${this.shots} shots`;
+    }
+
+    shoot() {
+        this.gun.shoot();
+    }
+
+    startAnimation() {
+        if (this.animationId !== null) return;
+        this.lastTimestamp = 0;
+        this.animationId = requestAnimationFrame(timestamp => this.animate(timestamp));
+    }
+
+    animate(timestamp) {
+        const deltaTime = this.lastTimestamp === 0
+            ? 0
+            // Cap long pauses so returning to the tab cannot teleport game objects.
+            : Math.min((timestamp - this.lastTimestamp) / 1000, 0.05);
+        this.lastTimestamp = timestamp;
+
+        if (isCanvasOnScreen(this.gun.canvas) && !this.done) {
+            this.update(deltaTime);
+        }
+        this.gun.redraw();
+
+        if (!this.done) {
+            this.animationId = requestAnimationFrame(nextTimestamp => this.animate(nextTimestamp));
+        } else {
+            this.animationId = null;
+        }
+    }
+
+    update(deltaTime) {
+        this.gun.update(deltaTime);
+
+        for (const target of this.targets) target.update(deltaTime);
+        for (const bullet of this.bullets) bullet.update(deltaTime);
+
+        for (const bullet of this.bullets) {
+            if (bullet.destroyed) continue;
+            for (const target of this.targets) {
+                if (bullet.hit(target)) {
+                    target.destruct();
+                    bullet.destroyed = true;
+                    this.targetKilled++;
+                    break;
+                }
+            }
+        }
+
+        for (const bullet of this.bullets) {
+            if (bullet.destroyed) bullet.unregister();
+        }
+        this.bullets = this.bullets.filter(bullet => !bullet.destroyed);
+
+        for (const target of this.targets) {
+            if (!target.exploding && target.x - target.diameter / 2 < 160) {
+                this.finishRound();
+                return;
+            }
+        }
+
+        for (const target of this.targets) {
+            if (target.destroyed) target.unregister();
+        }
+        this.targets = this.targets.filter(target => !target.destroyed);
+
+        if (this.targets.length === 0) {
+            this.finishRound();
+            return;
+        }
+
+        if (this.shots === 0 && this.bullets.length === 0 &&
+            !this.targets.some(target => target.exploding)) {
+            this.finishRound();
+        }
+    }
+
+    finishRound() {
+        if (this.done) return;
+        this.done = true;
+        playSound();
+        // Award points only for targets that were hit.
+        finishMinigame(this.targetKilled * SEB_POINTS_PER_KILL);
+    }
+}
+
+// Called once during page setup; Sebreset() starts each new run.
+function Sebsetup() {
+    sebShooterGame = new SebShooterGame('SebShooter');
+}
+
+function Sebreset() {
+    if (sebShooterGame) sebShooterGame.restart();
 }

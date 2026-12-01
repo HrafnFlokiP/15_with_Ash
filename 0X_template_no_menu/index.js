@@ -11,8 +11,14 @@ let explosion
 //   page3  options           difficulty, brightness and sound
 //   page4  Maze Haze         the platformer          -> maze.js
 //   page5  Fill Holes        the ball-launching game -> fillholes.js
-//   page6  (placeholder)
+//   page6  Seb Shooter       the p5.js shooter       -> SebShooter.js
 //   page7  scores            leaderboard + name box  -> scores.js
+//   page8  final screen      total score of the run
+//
+// A RUN: Start! shuffles pages 4-6 into rowOfGames. Between minigames the
+// splash page (page2) is shown as a load screen. When a minigame ends it calls
+// finishMinigame(points), which removes it from the row and opens the next one.
+// When the row is empty, page8 shows the total.
 //
 // Only the page with the class "show" is visible. shiftPage('#pageN')
 // (api_lib/myApi.js) moves that class, and the CSS slides the pages up/down.
@@ -56,20 +62,13 @@ function preload(){
 }
 
 function Sebsetup(){
-  dead = false;
-  shots = 6;
   shotsH = document.getElementById("shotsH");
-  shotsH.innerHTML = `<h2>${shots} shots</h2>`;
-  
-  canvas = createCanvas(canvasWidth(), windowHeight);
-  canvas.parent(document.getElementById("page6"));
-  shoot = new SebShootingBall(160, 320, 80, gun, 6, 12, null, [true, true, true, true]);
-  SebOpps = [];
-  SebOpps.push(new SebBall(800, 500, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));
-  SebOpps.push(new SebBall(1000, 300, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));
-  SebOpps.push(new SebBall(1300, 100, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));
-  SebOpps.push(new SebBall(1500, 700, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));
+  sebShooterGame = new SebShooterGame('SebShooter');
+}
 
+// Puts the Seb Shooter back to the start, so it can be played again in a new run.
+function Sebreset(){
+  if (sebShooterGame) sebShooterGame.restart();
 }
 
 // Connects the options page controls to gameSettings.
@@ -113,6 +112,53 @@ function setupOptions() {
 }
 
 
+// ---- A run: every minigame once, in a random order -------------------------------
+
+const LOAD_SCREEN_MS = 2000;  // how long the splash page is shown between minigames
+let rowOfGames = [];          // page numbers still to play; rowOfGames[0] is the current one
+let runScore = 0;             // points collected so far in this run
+
+// Start! button: shuffle the minigames and open the first one.
+function startRun() {
+    rowOfGames = shuffle(['4', '5', '6']); // shuffle() is a p5.js function
+    runScore = 0;
+    openNextMinigame();
+}
+
+// Each minigame calls this when it is over. Adds its points, drops it from
+// the row and moves on to the next one (or to the final screen).
+function finishMinigame(points = 0) {
+    runScore += points;
+    rowOfGames.shift();
+    openNextMinigame();
+}
+
+// Shows the splash page as a load screen, then the next minigame,
+// or the final screen when the row is empty.
+function openNextMinigame() {
+    document.getElementById('page2').classList.remove('hidden'); // window.onload hid it
+    shiftPage('#page2');
+
+    setTimeout(() => {
+        if (rowOfGames.length === 0) {
+            openFinalPage();
+            return;
+        }
+        const pageNumber = rowOfGames[0];
+        if (pageNumber === '4') mazeGame.restart();       // maze.js
+        if (pageNumber === '5') fillHolesGame.restart();  // fillholes.js
+        if (pageNumber === '6') Sebreset();               // above
+        shiftPage('#page' + pageNumber);
+    }, LOAD_SCREEN_MS);
+}
+
+// Page 8: the total score of the run.
+function openFinalPage() {
+    document.getElementById('finalScore').textContent = `Total score: ${runScore} points`;
+    shiftPage('#page8');
+}
+
+
 // ---- Start-up ------------------------------------------------------------------
 
 // When everything (images, fonts...) has loaded, fade out the splash screen.
@@ -132,7 +178,7 @@ function setup() {
     // Main menu buttons.
     // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)
     new SketchButton('myCanvas', 'Start!', 'lightblue', () => {
-        shiftPage('#page6');
+        startRun();
     }, 75, 50, 250, 110);
 
     new SketchButton('myCanvas', 'Options', 'orange', () => {
@@ -147,6 +193,15 @@ function setup() {
     new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {
         shiftPage('#page1');
     }, 125, 50, 150, 90);
+
+    // Final screen buttons.
+    new SketchButton('finalCanvas', 'Save score', 'gold', () => {
+        openScorePageWithResult(runScore); // scores.js
+    }, 15, 10, 175, 70);
+
+    new SketchButton('finalCanvas', 'Main menu', 'orange', () => {
+        shiftPage('#page1');
+    }, 210, 10, 175, 70);
 
     // Set up each part of the game.
     setupOptions();

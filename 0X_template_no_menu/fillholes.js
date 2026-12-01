@@ -21,6 +21,7 @@ let HolesFilled = 0;
 let HolesUnfilled = 0;
 let ATTEMPTS = 3;
 let HOLES_AMOUNT = 3;
+const FILL_HOLES_POINTS_PER_HOLE = 500;
 let BALL_COLOR_ARRAY = ["orange", "red", "yellow", "green", "blue", "violet", "pink", "grey", "brown"];
 
 // How the balls move. Speeds are in canvas pixels per second.
@@ -109,8 +110,17 @@ class Baller extends LaunchBall {
 // ---- The game --------------------------------------------------------------------
 
 class FillHolesGame extends MiniGame {
-    // Builds the level: first ball, two walls and a row of four yellow blocks.
+    // MiniGame's constructor calls setup() once.
     setup() {
+        this.done = false; // true once the game is over (no new balls after that)
+        this.buildLevel();
+
+        new TextLabel(this.canvasId, () => `Holes: ${HolesFilled}/${HOLES_AMOUNT}   Misses: ${HolesUnfilled}/${ATTEMPTS}`,
+            500, 300, { size: 30, align: 'center' });
+    }
+
+    // Builds the level: first ball, two walls and a row of four yellow blocks.
+    buildLevel() {
         this.spawnBall();
 
         this.addBlock('black', 100, 0, 50, 1000);  // left wall
@@ -130,13 +140,45 @@ class FillHolesGame extends MiniGame {
     }
 
     // Runs every animation frame. A ball that got stuck or flew off the canvas
-    // is removed (a stuck one becomes a block), and either way a new ball is spawned.
+    // is removed (a stuck one becomes a block), and then the next ball is spawned.
     update() {
-        this.collectFinishedBalls(() => this.spawnBall(), () => this.spawnBall());
+        this.collectFinishedBalls(() => {
+            HolesFilled++;
+            this.nextBall();
+        }, () => {
+            HolesUnfilled++;
+            this.nextBall();
+        });
+    }
+
+    // Spawns a new ball, or ends the game when all holes are filled or the
+    // misses are used up. Each filled hole is worth FILL_HOLES_POINTS_PER_HOLE.
+    nextBall() {
+        if (this.done) return;
+        if (HolesFilled >= HOLES_AMOUNT || HolesUnfilled >= ATTEMPTS) {
+            this.done = true;
+            playSound();
+            finishMinigame(HolesFilled * FILL_HOLES_POINTS_PER_HOLE); // index.js
+            return;
+        }
+        this.spawnBall();
+    }
+
+    // Puts the level back to the start, so it can be played again in a new run.
+    restart() {
+        [...this.balls].forEach(ball => this.removeBall(ball));
+        this.clearBlocks(); // also removes the blocks made from stuck balls
+        HolesFilled = 0;
+        HolesUnfilled = 0;
+        this.done = false;
+        this.buildLevel();
     }
 }
 
+// The one running game. index.js restarts it at the start of each run.
+let fillHolesGame = null;
+
 // Called from setup() in index.js.
 function setupFillHoles() {
-    new FillHolesGame('FillHoles');
+    fillHolesGame = new FillHolesGame('FillHoles');
 }
