@@ -40,7 +40,6 @@
             </div>
         </div>
 
-
         <!-- Page 2: splash screen. Visible first, hidden by index.js once the game has loaded -->
         <div class="page show" id="page2">
             <div class="logo">
@@ -49,33 +48,13 @@
             <div class="loading_circle"></div>
         </div>
 
-
         <!-- Page 3: options (difficulty, brightness, sound) - see setupOptions() in index.js -->
         <div class="page" id="page3">
             <br><br>
             <h1>Very Good Options, as you can see:</h1>
-            <div class="drawings">
-                <canvas id="myCanvas2" width="400" height="300"></canvas>
-            </div>
-        </div>
-        <div class="page" id="page4"></div>
-        <div class="page" id="page5">
-            <div class="drawings">
-                <canvas id="FillHoles" width="1000" height="1000"></canvas>
-            </div>
-        </div>
-        <div class="page" id="page6" title="ShootingBall">
-            <h1 id="shotsH">7 Shots</h1>
-            
-        </div>
-        <div class="page" id="page7">
-            <h1>final screen</h1>
-        </div>
-        
             <div class="options">
                 <h1>Options &#9881;&#65039;</h1>
                 <p class="options-intro">Stabilize your game's features:</p>
-
                 <div class="option-row">
                     <label for="difficultyRange">Difficulty &#128170;</label>
                     <div class="DifficultySlider">
@@ -83,7 +62,6 @@
                     </div>
                     <span id="difficultyLabel" class="option-value"></span>
                 </div>
-
                 <div class="option-row">
                     <label for="brightnessRange">Brightness &#127775;</label>
                     <div class="BrightnessSlider">
@@ -91,7 +69,6 @@
                     </div>
                     <span id="brightnessLabel" class="option-value"></span>
                 </div>
-
                 <div class="option-row">
                     <label for="soundSwitch">Sound &#128264;</label>
                     <label class="switch">
@@ -100,13 +77,11 @@
                     </label>
                     <span id="soundLabel" class="option-value"></span>
                 </div>
-
                 <div class="drawings">
-                    <canvas id="myCanvas2" width="400" height="150"></canvas>
+                    <canvas id="myCanvas2" width="400" height="300"></canvas>
                 </div>
             </div>
         </div>
-
 
         <!-- Page 4: Maze Haze (maze.js) -->
         <div class="page" id="page4">
@@ -117,7 +92,6 @@
             </div>
         </div>
 
-
         <!-- Page 5: Fill Holes (fillholes.js) -->
         <div class="page" id="page5">
             <div class="drawings">
@@ -125,12 +99,10 @@
             </div>
         </div>
 
-
-        <!-- Page 6: placeholder -->
-        <div class="page" id="page6">
-            <h1>seb shoter</h1>
+        <!-- Page 6: Seb shooter -->
+        <div class="page" id="page6" title="ShootingBall">
+            <h1 id="shotsH">6 shots</h1>
         </div>
-
 
         <!-- Page 7: high scores (scores.js).
              The name box and Save button are only shown after a win

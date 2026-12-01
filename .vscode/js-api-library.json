@@ -5,10 +5,10 @@
       "id": "mvf1jo684229yg",
       "name": "setup",
       "type": "js",
-      "code": "function setup() {\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\n\n    // Start on the splash screen, then slide to the menu after a short moment.\n    currentPage = '#page2';\n    setTimeout(() => shiftPage('#page1'), 250);\n\n    // Main menu buttons.\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\n        shiftPage('#page4');\n    }, 75, 50, 250, 110);\n\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\n        shiftPage('#page3');\n    }, 125, 180, 150, 70);\n\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\n        openScoreBoard(); // scores.js\n    }, 125, 275, 150, 70);\n\n    // Back button on the options page.\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\n        shiftPage('#page1');\n    }, 125, 50, 150, 90);\n\n    // Set up each part of the game.\n    setupOptions();\n    setupFillHoles();  // fillholes.js\n    setupMazeHaze();   // maze.js\n    setupScores();     // scores.js\n}",
+      "code": "function setup() {\r\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\r\n\r\n    // Start on the splash screen, then slide to the menu after a short moment.\r\n    currentPage = '#page2';\r\n    setTimeout(() => shiftPage('#page1'), 250);\r\n\r\n    // Main menu buttons.\r\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\r\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\r\n        shiftPage('#page4');\r\n    }, 75, 50, 250, 110);\r\n\r\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\r\n        shiftPage('#page3');\r\n    }, 125, 180, 150, 70);\r\n\r\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\r\n        openScoreBoard(); // scores.js\r\n    }, 125, 275, 150, 70);\r\n\r\n    // Back button on the options page.\r\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\r\n        shiftPage('#page1');\r\n    }, 125, 50, 150, 90);\r\n\r\n    // Set up each part of the game.\r\n    setupOptions();\r\n    setupFillHoles();\r\n    Sebsetup();\r\n    setupMazeHaze();\r\n    setupScores();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1792401452576,
-      "updatedAt": 1795597317731
+      "updatedAt": 1796124000746
     },
     {
       "id": "mvf2u4n2dt1xin",
@@ -59,10 +59,10 @@
       "id": "mvghqc4q45pdgb",
       "name": "SketchButton",
       "type": "js",
-      "code": "class SketchButton extends RectItem {\r\n    static layer = 2;\r\n\r\n    constructor(canvasId, label, hoverFill, onClick, x, y, width = 200, height = 100) {\r\n        if (typeof onClick !== 'function') {\r\n            throw new TypeError('SketchButton onClick must be a function.');\r\n        }\r\n        super(canvasId, x, y, width, height, 'SketchButton');\r\n        this.label = label;\r\n        this.hoverFill = hoverFill;\r\n        this.onClick = onClick;\r\n        this.redraw();\r\n    }\r\n\r\n    bindEvents() {\r\n        super.bindEvents();\r\n        this.canvas.addEventListener('click', event => {\r\n            const target = this.topItemAt(event);\r\n            if (target) target.onClick();\r\n        });\r\n    }\r\n\r\n    paint() {\r\n        this.drawButton();\r\n    }\r\n\r\n    drawButton() {\r\n        const { x, y, width, height } = this.bounds;\r\n        const { context } = this;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: this.hovered ? this.hoverFill : 'pink',\r\n            fillStyle: this.hovered ? 'cross-hatch' : 'hachure'\r\n        });\r\n\r\n        context.font = '16px \"Cabin Sketch\", cursive, sans-serif';\r\n        context.fillStyle = '#000000';\r\n        context.textAlign = 'center';\r\n        context.textBaseline = 'middle';\r\n        context.fillText(this.label, x + width / 2, y + height / 2);\r\n    }\r\n}\r",
+      "code": "class SketchButton {\r\n    constructor(canvasId, label, hoverFill, onClick, x, y, width = 200, height = 100) {\r\n        this.canvas = document.getElementById(canvasId);\r\n        if (!this.canvas) {\r\n            throw new Error(`Canvas \"${canvasId}\" was not found.`);\r\n        }\r\n\r\n        if (typeof onClick !== 'function') {\r\n            throw new TypeError('SketchButton onClick must be a function.');\r\n        }\r\n        if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {\r\n            throw new RangeError('SketchButton position and dimensions must be finite, with positive width and height.');\r\n        }\r\n\r\n        this.context = this.canvas.getContext('2d');\r\n        if (!this.context) {\r\n            throw new Error(`Canvas \"${canvasId}\" does not support 2D drawing.`);\r\n        }\r\n\r\n        this.roughCanvas = rough.canvas(this.canvas);\r\n        this.label = label;\r\n        this.hoverFill = hoverFill;\r\n        this.onClick = onClick;\r\n        this.bounds = { x, y, width, height };\r\n        this.hovered = false;\r\n\r\n        let buttons = buttonsByCanvas.get(this.canvas);\r\n        if (!buttons) {\r\n            buttons = [];\r\n            buttonsByCanvas.set(this.canvas, buttons);\r\n            this.canvas.addEventListener('mousemove', event => this.handleMouseMove(event));\r\n            this.canvas.addEventListener('mouseleave', () => this.handleMouseLeave());\r\n            this.canvas.addEventListener('click', event => {\r\n                const target = [...buttons].reverse().find(button => button.contains(event));\r\n                if (target) target.onClick();\r\n            });\r\n        }\r\n        buttons.push(this);\r\n\r\n        this.draw();\r\n    }\r\n\r\n    contains(event) {\r\n        const rect = this.canvas.getBoundingClientRect();\r\n        if (!rect.width || !rect.height) return false;\r\n\r\n        const x = (event.clientX - rect.left) * this.canvas.width / rect.width;\r\n        const y = (event.clientY - rect.top) * this.canvas.height / rect.height;\r\n        const { x: left, y: top, width, height } = this.bounds;\r\n\r\n        return x >= left && x <= left + width &&\r\n            y >= top && y <= top + height;\r\n    }\r\n\r\n    handleMouseMove(event) {\r\n        let changed = false;\r\n        let hoveredButton = false;\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            const hovered = button.contains(event);\r\n            if (hovered) hoveredButton = true;\r\n            if (button.hovered !== hovered) {\r\n                button.hovered = hovered;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = hoveredButton ? 'pointer' : 'default';\r\n        if (changed) this.draw();\r\n    }\r\n\r\n    handleMouseLeave() {\r\n        let changed = false;\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            if (button.hovered) {\r\n                button.hovered = false;\r\n                changed = true;\r\n            }\r\n        }\r\n        this.canvas.style.cursor = 'default';\r\n        if (changed) this.draw();\r\n    }\r\n\r\n    draw() {\r\n        const context = this.context;\r\n        context.clearRect(0, 0, this.canvas.width, this.canvas.height);\r\n        for (const button of buttonsByCanvas.get(this.canvas)) {\r\n            button.drawButton();\r\n        }\r\n    }\r\n\r\n    drawButton() {\r\n        const { x, y, width, height } = this.bounds;\r\n        const { context } = this;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: this.hovered ? this.hoverFill : 'pink',\r\n            fillStyle: this.hovered ? 'cross-hatch' : 'hachure'\r\n        });\r\n\r\n        context.font = '16px \"Cabin Sketch\", cursive, sans-serif';\r\n        context.fillStyle = '#000000';\r\n        context.textAlign = 'center';\r\n        context.textBaseline = 'middle';\r\n        context.fillText(this.label, x + width / 2, y + height / 2);\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1792489103594,
-      "updatedAt": 1795595213173
+      "updatedAt": 1796124000667
     },
     {
       "id": "mvgibtsuhg0p1q",
@@ -1139,28 +1139,28 @@
       "id": "mwvui56up9dkev",
       "name": "getDifficultyName",
       "type": "js",
-      "code": "function getDifficultyName() {\n    const difficulty = gameSettings.difficulty;\n    if (difficulty <= 33) return 'easy';\n    if (difficulty <= 66) return 'normal';\n    return 'hard';\n}",
+      "code": "function getDifficultyName() {\r\n    const difficulty = gameSettings.difficulty;\r\n    if (difficulty <= 33) return 'easy';\r\n    if (difficulty <= 66) return 'normal';\r\n    return 'hard';\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331334,
-      "updatedAt": 1795597317640
+      "updatedAt": 1796124000394
     },
     {
       "id": "mwvui5fsba8ifp",
       "name": "playSound",
       "type": "js",
-      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\n    if (!gameSettings.sound) return;\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\n    new Audio(file).play().catch(() => { });\n}",
+      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\r\n    if (!gameSettings.sound) return;\r\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\r\n    new Audio(file).play().catch(() => { });\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331656,
-      "updatedAt": 1795597317668
+      "updatedAt": 1796124000477
     },
     {
       "id": "mwvui5hhctd2di",
       "name": "setupOptions",
       "type": "js",
-      "code": "function setupOptions() {\n    const difficultySlider = document.getElementById('difficultyRange');\n    const brightnessSlider = document.getElementById('brightnessRange');\n    const soundSwitch = document.getElementById('soundSwitch');\n\n    // Load the settings saved last time, and show them on the controls.\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\n    Object.assign(gameSettings, saved);\n    difficultySlider.value = gameSettings.difficulty;\n    brightnessSlider.value = gameSettings.brightness;\n    soundSwitch.checked = gameSettings.sound;\n\n    // Runs once at start and again whenever any control changes.\n    const applySettings = () => {\n        // 1. Read the controls\n        gameSettings.difficulty = Number(difficultySlider.value);\n        gameSettings.brightness = Number(brightnessSlider.value);\n        gameSettings.sound = soundSwitch.checked;\n\n        // 2. Update the text next to each control\n        document.getElementById('difficultyLabel').textContent =\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\n\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\n\n        // 4. Remember the settings for next time\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\n    };\n\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\n        control.addEventListener('input', applySettings);\n    });\n    applySettings();\n}",
+      "code": "function setupOptions() {\r\n    const difficultySlider = document.getElementById('difficultyRange');\r\n    const brightnessSlider = document.getElementById('brightnessRange');\r\n    const soundSwitch = document.getElementById('soundSwitch');\r\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\r\n\r\n    // Load the settings saved last time, and show them on the controls.\r\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\r\n    Object.assign(gameSettings, saved);\r\n    difficultySlider.value = gameSettings.difficulty;\r\n    brightnessSlider.value = gameSettings.brightness;\r\n    soundSwitch.checked = gameSettings.sound;\r\n\r\n    // Runs once at start and again whenever any control changes.\r\n    const applySettings = () => {\r\n        // 1. Read the controls\r\n        gameSettings.difficulty = Number(difficultySlider.value);\r\n        gameSettings.brightness = Number(brightnessSlider.value);\r\n        gameSettings.sound = soundSwitch.checked;\r\n\r\n        // 2. Update the text next to each control\r\n        document.getElementById('difficultyLabel').textContent =\r\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\r\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\r\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\r\n\r\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\r\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\r\n\r\n        // 4. Remember the settings for next time\r\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\r\n    };\r\n\r\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\r\n        control.addEventListener('input', applySettings);\r\n    });\r\n    applySettings();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331717,
-      "updatedAt": 1795597317696
+      "updatedAt": 1796124000711
     },
     {
       "id": "mwvumzh79pim6r",
@@ -1233,6 +1233,24 @@
       "description": "Extracted function from file",
       "createdAt": 1795595213095,
       "updatedAt": 1795595213095
+    },
+    {
+      "id": "mx4lme3va338pw",
+      "name": "preload",
+      "type": "js",
+      "code": "function preload(){\r\n    gun = loadImage(\"./assest/Gun.png\");\r\n    sebs = loadImage(\"./assest/Sebman.png\");\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796123608555,
+      "updatedAt": 1796124000553
+    },
+    {
+      "id": "mx4lme4gzx5x5i",
+      "name": "Sebsetup",
+      "type": "js",
+      "code": "function Sebsetup(){\r\n  dead = false;\r\n  shots = 6;\r\n  shotsH = document.getElementById(\"shotsH\");\r\n  shotsH.innerHTML = `<h2>${shots} shots</h2>`;\r\n  \r\n  canvas = createCanvas(canvasWidth(), windowHeight);\r\n  canvas.parent(document.getElementById(\"page6\"));\r\n  shoot = new SebShootingBall(160, 320, 80, gun, 6, 12, null, [true, true, true, true]);\r\n  SebOpps = [];\r\n  SebOpps.push(new SebBall(800, 500, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1000, 300, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1300, 100, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1500, 700, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n\r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796123608576,
+      "updatedAt": 1796124000621
     }
   ]
 }
