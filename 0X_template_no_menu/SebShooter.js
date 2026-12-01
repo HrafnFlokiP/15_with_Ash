@@ -18,8 +18,17 @@ class SebBall {
     this.bounds = bounds || [false, false, false, false]
     this.mass = this.diam
     this.fixed = false
+    this.exploding = false
+    this.destroyed = false
+    this.explosionStartedAt = 0
   }
   update(){
+    if(this.exploding){
+      if(millis() - this.explosionStartedAt >= 1000){
+        this.destroyed = true
+      }
+      return
+    }
     this.position.add(this.velocity)
     if(this.position.x < 160){
       dead = true
@@ -63,7 +72,11 @@ class SebBall {
     return d <= totalR
   }
   destruct(SebOpp){
+    if(this.exploding) return
     this.velocity = createVector(0, 0)
+    this.img = explosion
+    this.exploding = true
+    this.explosionStartedAt = millis()
   }
 
 }
@@ -155,13 +168,13 @@ function draw(){
           n.show()
           n.update()
         })
-        
+        SebOpps = SebOpps.filter(n => !n.destroyed)
         
 
         shoot.bullets.map(b => {
             SebOpps.forEach(n => {
               if(b.hit(n)){
-                n.destruct()
+                n.destruct(b)
               }
             })
         })

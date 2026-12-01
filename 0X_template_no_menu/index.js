@@ -1,5 +1,6 @@
-let gun
+﻿let gun
 let sebs
+let explosion
 // =============================================================================
 // index.js - start-up code, settings and the main menu
 // =============================================================================
@@ -51,6 +52,7 @@ function playSound(file = '../api_lib/sounds/beep.mp3') {
 function preload(){
     gun = loadImage("./assest/Gun.png");
     sebs = loadImage("./assest/Sebman.png");
+    explosion = loadImage("./assest/explotion-explode.gif");
 }
 
 function Sebsetup(){
@@ -130,7 +132,7 @@ function setup() {
     // Main menu buttons.
     // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)
     new SketchButton('myCanvas', 'Start!', 'lightblue', () => {
-        shiftPage('#page4');
+        shiftPage('#page6');
     }, 75, 50, 250, 110);
 
     new SketchButton('myCanvas', 'Options', 'orange', () => {

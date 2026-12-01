@@ -5,10 +5,10 @@
       "id": "mvf1jo684229yg",
       "name": "setup",
       "type": "js",
-      "code": "function setup() {\r\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\r\n\r\n    // Start on the splash screen, then slide to the menu after a short moment.\r\n    currentPage = '#page2';\r\n    setTimeout(() => shiftPage('#page1'), 250);\r\n\r\n    // Main menu buttons.\r\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\r\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\r\n        shiftPage('#page4');\r\n    }, 75, 50, 250, 110);\r\n\r\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\r\n        shiftPage('#page3');\r\n    }, 125, 180, 150, 70);\r\n\r\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\r\n        openScoreBoard(); // scores.js\r\n    }, 125, 275, 150, 70);\r\n\r\n    // Back button on the options page.\r\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\r\n        shiftPage('#page1');\r\n    }, 125, 50, 150, 90);\r\n\r\n    // Set up each part of the game.\r\n    setupOptions();\r\n    setupFillHoles();\r\n    Sebsetup();\r\n    setupMazeHaze();\r\n    setupScores();\r\n}\r",
+      "code": "function setup() {\r\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\r\n\r\n    // Start on the splash screen, then slide to the menu after a short moment.\r\n    currentPage = '#page2';\r\n    setTimeout(() => shiftPage('#page1'), 250);\r\n\r\n    // Main menu buttons.\r\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\r\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\r\n        shiftPage('#page6');\r\n    }, 75, 50, 250, 110);\r\n\r\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\r\n        shiftPage('#page3');\r\n    }, 125, 180, 150, 70);\r\n\r\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\r\n        openScoreBoard(); // scores.js\r\n    }, 125, 275, 150, 70);\r\n\r\n    // Back button on the options page.\r\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\r\n        shiftPage('#page1');\r\n    }, 125, 50, 150, 90);\r\n\r\n    // Set up each part of the game.\r\n    setupOptions();\r\n    setupFillHoles();\r\n    Sebsetup();\r\n    setupMazeHaze();\r\n    setupScores();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1792401452576,
-      "updatedAt": 1796124000746
+      "updatedAt": 1796124654753
     },
     {
       "id": "mvf2u4n2dt1xin",
@@ -860,10 +860,10 @@
       "id": "mwc3ue7kac0jow",
       "name": "draw",
       "type": "js",
-      "code": "        draw() {\n            ctx.fillStyle = '#f4efe0';\n            ctx.fillRect(0, 0, SIZE, SIZE);\n\n            ctx.fillStyle = 'rgba(200,0,0,.8)';\n            ctx.fillRect(...DEATH);\n\n            // finish: ball-shaped rectangle\n            const [fx, fy, fw, fh] = FINISH;\n            ctx.fillStyle = 'gold';\n            ctx.beginPath();\n            ctx.roundRect(fx, fy, fw, fh, 25);\n            ctx.fill();\n            ctx.strokeStyle = 'darkgoldenrod';\n            ctx.lineWidth = 3;\n            ctx.stroke();\n\n            ctx.fillStyle = 'saddlebrown';\n            for (const w of WALLS) ctx.fillRect(...w);\n\n            ctx.fillStyle = 'orange';\n            ctx.beginPath();\n            ctx.arc(this.x, this.y, BALL_R, 0, Math.PI * 2);\n            ctx.fill();\n            ctx.strokeStyle = 'black';\n            ctx.lineWidth = 2;\n            ctx.stroke();\n        },",
-      "description": "Extracted method from file",
+      "code": "function draw(){\r\n    if(currentPage == '#page6'){\r\n        background('peachpuff')\r\n        \r\n        steer(shoot)\r\n        shoot.update()\r\n        shoot.constrain()\r\n\r\n        SebOpps.forEach(n => {\r\n          n.show()\r\n          n.update()\r\n        })\r\n        \r\n        \r\n\r\n        shoot.bullets.map(b => {\r\n            SebOpps.forEach(n => {\r\n              if(b.hit(n)){\r\n                n.destruct(b)\r\n              }\r\n            })\r\n        })\r\n        shoot.show()\r\n    }\r\n}\r",
+      "description": "Extracted function from file",
       "createdAt": 1794400695920,
-      "updatedAt": 1794400695920
+      "updatedAt": 1796124654364
     },
     {
       "id": "mwc3ue860w7zmu",
@@ -1142,7 +1142,7 @@
       "code": "function getDifficultyName() {\r\n    const difficulty = gameSettings.difficulty;\r\n    if (difficulty <= 33) return 'easy';\r\n    if (difficulty <= 66) return 'normal';\r\n    return 'hard';\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331334,
-      "updatedAt": 1796124000394
+      "updatedAt": 1796124654590
     },
     {
       "id": "mwvui5fsba8ifp",
@@ -1151,7 +1151,7 @@
       "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\r\n    if (!gameSettings.sound) return;\r\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\r\n    new Audio(file).play().catch(() => { });\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331656,
-      "updatedAt": 1796124000477
+      "updatedAt": 1796124654622
     },
     {
       "id": "mwvui5hhctd2di",
@@ -1160,7 +1160,7 @@
       "code": "function setupOptions() {\r\n    const difficultySlider = document.getElementById('difficultyRange');\r\n    const brightnessSlider = document.getElementById('brightnessRange');\r\n    const soundSwitch = document.getElementById('soundSwitch');\r\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\r\n\r\n    // Load the settings saved last time, and show them on the controls.\r\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\r\n    Object.assign(gameSettings, saved);\r\n    difficultySlider.value = gameSettings.difficulty;\r\n    brightnessSlider.value = gameSettings.brightness;\r\n    soundSwitch.checked = gameSettings.sound;\r\n\r\n    // Runs once at start and again whenever any control changes.\r\n    const applySettings = () => {\r\n        // 1. Read the controls\r\n        gameSettings.difficulty = Number(difficultySlider.value);\r\n        gameSettings.brightness = Number(brightnessSlider.value);\r\n        gameSettings.sound = soundSwitch.checked;\r\n\r\n        // 2. Update the text next to each control\r\n        document.getElementById('difficultyLabel').textContent =\r\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\r\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\r\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\r\n\r\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\r\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\r\n\r\n        // 4. Remember the settings for next time\r\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\r\n    };\r\n\r\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\r\n        control.addEventListener('input', applySettings);\r\n    });\r\n    applySettings();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331717,
-      "updatedAt": 1796124000711
+      "updatedAt": 1796124654722
     },
     {
       "id": "mwvumzh79pim6r",
@@ -1241,7 +1241,7 @@
       "code": "function preload(){\r\n    gun = loadImage(\"./assest/Gun.png\");\r\n    sebs = loadImage(\"./assest/Sebman.png\");\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796123608555,
-      "updatedAt": 1796124000553
+      "updatedAt": 1796124654653
     },
     {
       "id": "mx4lme4gzx5x5i",
@@ -1250,7 +1250,61 @@
       "code": "function Sebsetup(){\r\n  dead = false;\r\n  shots = 6;\r\n  shotsH = document.getElementById(\"shotsH\");\r\n  shotsH.innerHTML = `<h2>${shots} shots</h2>`;\r\n  \r\n  canvas = createCanvas(canvasWidth(), windowHeight);\r\n  canvas.parent(document.getElementById(\"page6\"));\r\n  shoot = new SebShootingBall(160, 320, 80, gun, 6, 12, null, [true, true, true, true]);\r\n  SebOpps = [];\r\n  SebOpps.push(new SebBall(800, 500, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1000, 300, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1300, 100, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n  SebOpps.push(new SebBall(1500, 700, 80, sebs, '#10dddd', -2, 0, [true, true, true, true]));\r\n\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796123608576,
-      "updatedAt": 1796124000621
+      "updatedAt": 1796124654690
+    },
+    {
+      "id": "mx4lzanbk12qpo",
+      "name": "SebBall",
+      "type": "js",
+      "code": "class SebBall {\r\n  constructor(x, y, r, img, col, xSpeed, ySpeed, bounds){ \r\n    this.diam = r\r\n    this.velocity = createVector(xSpeed || 0, ySpeed || 0)\r\n    this.position = createVector(x, y)\r\n    this.img = img\r\n    this.col = col\r\n    if(img) this.img = img\r\n    if(col) this.col = col\r\n    this.bounds = bounds || [false, false, false, false]\r\n    this.mass = this.diam\r\n    this.fixed = false\r\n  }\r\n  update(){\r\n    this.position.add(this.velocity)\r\n    if(this.position.x < 160){\r\n      dead = true\r\n    }\r\n  }\r\n  show(){\r\n    if(this.img){\r\n      imageMode(CENTER)\r\n      image(this.img, this.position.x, this.position.y, this.diam, this.diam)\r\n    }else if(this.col){\r\n      noStroke()\r\n      fill(this.col)\r\n      circle(this.position.x, this.position.y, this.diam)\r\n      \r\n    }\r\n  }\r\n  constrain(){\r\n    var r = this.diam / 2\r\n    var b = this.bounds\r\n    if(b[0] && this.position.x < r){\r\n      this.position.x = r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[1] && this.position.x > width - r){\r\n      this.position.x = width - r\r\n      this.velocity.x *= -1\r\n    }\r\n    if(b[2] && this.position.y < r){\r\n      this.position.y = r\r\n      this.velocity.y *= -1\r\n    }\r\n    if(b[3] && this.position.y > height - r){\r\n      this.position.y = height - r\r\n      this.velocity.y *= -1\r\n    }\r\n  }\r\n  hit(anotherBall){\r\n    var b = anotherBall\r\n    var totalR = (this.diam + b.diam) / 2\r\n    var d = dist(this.position.x, this.position.y, b.position.x, b.position.y)\r\n    return d <= totalR\r\n  }\r\n  destruct(SebOpp){\r\n    this.velocity = createVector(0, 0)\r\n  }\r\n\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796124210599,
+      "updatedAt": 1796124654181
+    },
+    {
+      "id": "mx4lzanrwi9jjh",
+      "name": "SebMovingBall",
+      "type": "js",
+      "code": "class SebMovingBall extends SebBall{\r\n  constructor(x, y, r, img, speed, col, bounds){\r\n    super(x, y, r, img, col, 0, 0, bounds)\r\n    this.speed = speed\r\n    this.heading = createVector(1, 0)\r\n  }\r\n\r\n  forward(){\r\n    this.velocity.set(this.heading.y * this.speed, this.heading.x * this.speed)\r\n  }\r\n  back(){\r\n    this.velocity.set(this.heading.y * -this.speed, this.heading.x * -this.speed)\r\n  }\r\n  stop(){\r\n    this.velocity.set(0)\r\n  }\r\n\r\n  update(){\r\n    this.heading.normalize()\r\n    super.update()\r\n  }\r\n\r\n  show(){\r\n    super.show()\r\n    var tip = this.heading.copy().setMag(this.diam)\r\n    stroke(0)\r\n    strokeWeight(3)\r\n    line(this.position.x, this.position.y, this.position.x + tip.x, this.position.y + tip.y)\r\n  }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796124210615,
+      "updatedAt": 1796124654257
+    },
+    {
+      "id": "mx4lzao8t6opxf",
+      "name": "SebShootingBall",
+      "type": "js",
+      "code": "class SebShootingBall extends SebMovingBall{\r\n  constructor(x, y, r, img, speed, bulletSpeed, col, bounds){\r\n    super(x, y, r, img, speed, col, bounds)\r\n    this.bulletSpeed = bulletSpeed\r\n    this.bullets = []\r\n  }\r\n\r\n  shoot(){\r\n    if(shots > 0){\r\n      this.bullets.push(new SebBullet(\r\n        this.position.x + this.heading.x * this.diam,\r\n        this.position.y + this.heading.y * this.diam,\r\n        this.heading,\r\n        this.bulletSpeed,\r\n        this.col\r\n      ))\r\n      shots -= 1\r\n      shotsH.innerHTML = `<h2>${shots} shots</h2>`\r\n    }\r\n  }\r\n\r\n  update(){\r\n    super.update()\r\n    this.bullets.map(b => b.update())\r\n    this.bullets = this.bullets.filter(b => !b.isGone())\r\n  }\r\n\r\n  show(){\r\n    super.show()\r\n    this.bullets.map(b => b.show())\r\n  }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796124210632,
+      "updatedAt": 1796124654305
+    },
+    {
+      "id": "mx4lzaomr58k5m",
+      "name": "SebBullet",
+      "type": "js",
+      "code": "class SebBullet extends Ball{\r\n  constructor(x, y, heading, speed, col){\r\n    super(x, y, 16, null, col || '#111', heading.x * speed, heading.y * speed)\r\n  }\r\n\r\n  isGone(){\r\n    return this.position.x < 0 || this.position.x > width || this.position.y < 0 || this.position.y > height\r\n  }\r\n}\r",
+      "description": "Extracted class from file",
+      "createdAt": 1796124210646,
+      "updatedAt": 1796124654323
+    },
+    {
+      "id": "mx4lzappvts7ov",
+      "name": "steer",
+      "type": "js",
+      "code": "function steer(b){\r\n    if(keyIsDown(DOWN_ARROW)) b.forward()\r\n    if(keyIsDown(83)) b.forward()\r\n    if(keyIsDown(UP_ARROW)) b.back()\r\n    if(keyIsDown(87)) b.back()\r\n    if(!keyIsDown(87) && !keyIsDown(83) && !keyIsDown(UP_ARROW) && !keyIsDown(DOWN_ARROW)) b.stop()\r\n    \r\n}\r",
+      "description": "Extracted function from file",
+      "createdAt": 1796124210685,
+      "updatedAt": 1796124654429
+    },
+    {
+      "id": "mx4lzaqamni095",
+      "name": "keyPressed",
+      "type": "js",
+      "code": "function keyPressed(){\r\n    if(currentPage == '#page6' && key == ' ') shoot.shoot()\r\n    if(keyCode == UP_ARROW || keyCode == DOWN_ARROW || keyCode == LEFT_ARROW || keyCode == RIGHT_ARROW) return false\r\n}",
+      "description": "Extracted function from file",
+      "createdAt": 1796124210706,
+      "updatedAt": 1796124654483
     }
   ]
 }
