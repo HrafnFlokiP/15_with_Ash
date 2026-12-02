@@ -8,8 +8,12 @@
 
 // Scoring is shared with the final-score calculation in scores.js.
 const SEB_POINTS_PER_KILL = 250;
+const SEB_POINTS_PER_BULLETLEFT = 100
 const SEB_COUNT = 4;
 const SEB_EXPLOSION_DURATION_MS = 1000;
+const SebOpp_Speed = { easy: -20, normal: -70, hard: -120 };
+
+let shots
 
 let sebShooterGame = null;
 
@@ -24,12 +28,11 @@ function sebImageSource(image) {
 class SebTarget extends CanvasItem {
     static layer = 2;
 
-    constructor(canvasId, x, y, speed) {
+    constructor(canvasId, x, y) {
         super(canvasId, 'SebTarget');
         this.x = x;
         this.y = y;
         this.diameter = 82;
-        this.speed = speed;
         this.seed = Math.floor(Math.random() * 2 ** 31);
         this.exploding = false;
         this.destroyed = false;
@@ -44,7 +47,7 @@ class SebTarget extends CanvasItem {
             return;
         }
         // Targets travel left toward the gun.
-        this.x += this.speed * deltaTime;
+        this.x += SebOpp_Speed[getDifficultyName()] * deltaTime;
     }
 
     destruct() {
@@ -154,7 +157,6 @@ class SebGun extends CanvasItem {
         this.bindKeys();
     }
 
-    bindEvents() {}
 
     bindKeys() {
         window.addEventListener('keydown', event => {
@@ -340,7 +342,8 @@ class SebShooterGame extends MiniGame {
         this.done = true;
         playSound();
         // Award points only for targets that were hit.
-        finishMinigame(this.targetKilled * SEB_POINTS_PER_KILL);
+        let Pointmeloint = this.targetKilled * SEB_POINTS_PER_KILL + SEB_POINTS_PER_BULLETLEFT * this.shots
+        finishMinigame(Pointmeloint);
     }
 }
 
