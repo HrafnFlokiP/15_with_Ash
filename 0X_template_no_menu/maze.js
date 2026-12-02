@@ -261,6 +261,12 @@ class MazeHazeGame extends MiniGame {
         this.points = 0;
         this.ball.enabled = false; // freezes the ball
         this.message = `${reason}\nGame over - 0 points\n(press R to retry)`;
+
+        // Give the player a moment to read the message, then open the score page.
+        // The state check skips this if they pressed R in the meantime.
+        this.dieTimer = setTimeout(() => {
+            if (this.state === 'dead') finishMinigame(this.points); // index.js: on to the next minigame
+        }, MAZE_WIN_DELAY_MS);
     }
 
     win() {

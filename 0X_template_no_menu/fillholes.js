@@ -19,8 +19,8 @@
 
 let HolesFilled = 0;
 let HolesUnfilled = 0;
-let ATTEMPTS = 3;
-let HOLES_AMOUNT = 3;
+const ATTEMPTS = {easy: 10, normal: 5, hard: 1};
+let HOLES_AMOUNT = 4;
 const FILL_HOLES_POINTS_PER_HOLE = 500;
 let BALL_COLOR_ARRAY = ["orange", "red", "yellow", "green", "blue", "violet", "pink", "grey", "brown"];
 
@@ -115,7 +115,8 @@ class FillHolesGame extends MiniGame {
         this.done = false; // true once the game is over (no new balls after that)
         this.buildLevel();
 
-        new TextLabel(this.canvasId, () => `Holes: ${HolesFilled}/${HOLES_AMOUNT}   Misses: ${HolesUnfilled}/${ATTEMPTS}`,
+        this.difficultyAttempts = ATTEMPTS[getDifficultyName()]
+        new TextLabel(this.canvasId, () => `Holes: ${HolesFilled}/${HOLES_AMOUNT}   Misses: ${HolesUnfilled}/${this.difficultyAttempts}`,
             500, 300, { size: 30, align: 'center' });
     }
 
@@ -155,7 +156,7 @@ class FillHolesGame extends MiniGame {
     // misses are used up. Each filled hole is worth FILL_HOLES_POINTS_PER_HOLE.
     nextBall() {
         if (this.done) return;
-        if (HolesFilled >= HOLES_AMOUNT || HolesUnfilled >= ATTEMPTS) {
+        if (HolesFilled >= HOLES_AMOUNT || HolesUnfilled >= this.difficultyAttempts) {
             this.done = true;
             playSound();
             finishMinigame(HolesFilled * FILL_HOLES_POINTS_PER_HOLE); // index.js
