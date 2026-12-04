@@ -5,10 +5,10 @@
       "id": "mvf1jo684229yg",
       "name": "setup",
       "type": "js",
-      "code": "function setup() {\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\n\n    // Start on the splash screen, then slide to the menu after a short moment.\n    currentPage = '#page2';\n    setTimeout(() => shiftPage('#page1'), 250);\n\n    rowOfGames = ['4','5','6']\n\n    // Main menu buttons.\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\n        shiftPage('#page4');\n    }, 75, 50, 250, 110);\n\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\n        shiftPage('#page3');\n    }, 125, 180, 150, 70);\n\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\n        openScoreBoard(); // scores.js\n    }, 125, 275, 150, 70);\n\n    // Back button on the options page.\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\n        shiftPage('#page1');\n    }, 125, 50, 150, 90);\n\n    // Set up each part of the game.\n    setupOptions();\n    setupFillHoles();\n    Sebsetup();\n    setupMazeHaze();\n    setupScores();\n}",
+      "code": "function setup() {\r\n    noCanvas(); // we draw on our own <canvas> elements, not on a p5 canvas\r\n\r\n    // Start on the splash screen, then slide to the menu after a short moment.\r\n    currentPage = '#page2';\r\n    setTimeout(() => shiftPage('#page1'), 250);\r\n\r\n    rowOfGames = ['4','5','6']\r\n\r\n    // Main menu buttons.\r\n    // SketchButton(canvasId, label, hoverColour, onClick, x, y, width, height)\r\n    new SketchButton('myCanvas', 'Start!', 'lightblue', () => {\r\n        startRun();\r\n    }, 75, 50, 250, 110);\r\n\r\n    new SketchButton('myCanvas', 'Options', 'orange', () => {\r\n        shiftPage('#page3');\r\n    }, 125, 180, 150, 70);\r\n\r\n    new SketchButton('myCanvas', 'Scores', 'gold', () => {\r\n        openScoreBoard(); // scores.js\r\n    }, 125, 275, 150, 70);\r\n\r\n    // Back button on the options page.\r\n    new SketchButton('myCanvas2', 'Go Back!', 'lightgreen', () => {\r\n        shiftPage('#page1');\r\n    }, 125, 50, 150, 90);\r\n\r\n    // Final screen buttons.\r\n    new SketchButton('finalCanvas', 'Save score', 'gold', () => {\r\n        openScorePageWithResult(runScore); // scores.js\r\n    }, 15, 10, 175, 70);\r\n\r\n    new SketchButton('finalCanvas', 'Main menu', 'orange', () => {\r\n        shiftPage('#page1');\r\n    }, 210, 10, 175, 70);\r\n\r\n    // Set up each part of the game.\r\n    setupOptions();\r\n    setupFillHoles();\r\n    Sebsetup();\r\n    setupMazeHaze();\r\n    setupScores();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1792401452576,
-      "updatedAt": 1796128920731
+      "updatedAt": 1796372883959
     },
     {
       "id": "mvf2u4n2dt1xin",
@@ -656,7 +656,7 @@
       "code": "function setupMazeHaze() {\r\n    mazeGame = new MazeHazeGame('MazeHaze');\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1794397885577,
-      "updatedAt": 1796205572683
+      "updatedAt": 1796372885673
     },
     {
       "id": "mwc377ws1ycqr6",
@@ -674,7 +674,7 @@
       "code": "class MazeHazeGame extends MiniGame {\r\n    // MiniGame's constructor calls setup() once. It builds the level and the player.\r\n    setup() {\r\n        // The game is always in exactly one of these states:\r\n        //   ready   - waiting for the first key press (the clock is NOT running)\r\n        //   playing - the clock is running\r\n        //   won     - the finish line was touched\r\n        //   dead    - spikes or the timer got the ball\r\n        this.state = 'ready';\r\n        this.startTime = 0;    // performance.now() when the clock started\r\n        this.elapsed = 0;      // seconds since the clock started\r\n        this.points = 0;\r\n        this.message = '';     // big centred text (\"Victory!\", \"Game over\"...)\r\n        this.winTimer = null;  // pending \"open the score page\" timeout\r\n\r\n        this.buildLevel();\r\n        this.buildLabels();\r\n        this.buildPlayer();\r\n        new MazeGuide(this.canvasId, this);\r\n        this.bindRestartKeys();\r\n        this.setupDifficulty();\r\n    }\r\n\r\n    // Walls, spikes and the finish line.\r\n    buildLevel() {\r\n        for (const [x, y, width, height] of MAZE_WALLS) {\r\n            this.addBlock('saddlebrown', x, y, width, height);\r\n        }\r\n        this.addBlock('black', 20, 0, 960, 20); // ceiling\r\n\r\n        this.spikes = new Spikes(this.canvasId, 60, 410, 190, 30);\r\n        this.finish = new FinishLine(this.canvasId, 910, 370, 60, 70);\r\n    }\r\n\r\n    // All the text. A label whose text is a function is re-evaluated on every\r\n    // redraw, so the timer and the message always show the current values.\r\n    buildLabels() {\r\n        const id = this.canvasId;\r\n\r\n        // Jokes written next to the places they belong to\r\n        new TextLabel(id, 'stupid ;)', 60, 790, { size: 30 });\r\n        new TextLabel(id, \"F you ';).\", 140, 370, { size: 30, color: 'darkred' });\r\n        new TextLabel(id, 'victory.', 800, 400, { size: 30, color: 'darkgreen' });\r\n\r\n        // Middle: the win / game over message\r\n        new TextLabel(id, () => this.message, 500, 250, { size: 44, align: 'center' });\r\n    }\r\n\r\n    // The player ball. PlatformBall(diameter, color, fillStyle, startX, startY, canvasId).\r\n    buildPlayer() {\r\n        this.ball = this.addBall(new PlatformBall(40, 'orange', 'hachure', 500, 935, this.canvasId));\r\n        this.ball.startAnimation();\r\n    }\r\n\r\n    // After the game ends, R or Enter plays again. Only reacts while the maze\r\n    // page is the one on screen (otherwise typing \"r\" in the score page's name\r\n    // box would restart the maze).\r\n    bindRestartKeys() {\r\n        window.addEventListener('keydown', event => {\r\n            if (!isCanvasOnScreen(document.getElementById(this.canvasId))) return;\r\n            const gameIsOver = ['dead', 'won'].includes(this.state);\r\n            const isRestartKey = ['r', 'enter'].includes(event.key.toLowerCase());\r\n            if (gameIsOver && isRestartKey) this.restart();\r\n        });\r\n    }\r\n\r\n    // Difficulty comes from the options page: easy = no mask, normal = big\r\n    // mask, hard = small mask. The mask is a CSS clip-path on the canvas that\r\n    // follows the ball, and it is re-applied on every browser frame so a change\r\n    // of the slider takes effect immediately.\r\n    setupDifficulty() {\r\n        const canvas = document.getElementById(this.canvasId);\r\n\r\n        const applyMask = () => {\r\n            const radius = this.state === 'ready' ? null : MAZE_MASK_RADIUS[getDifficultyName()];\r\n            // The canvas may be shown smaller than its 1000px drawing size,\r\n            // so convert canvas pixels to screen pixels first.\r\n            const scale = canvas.clientWidth / canvas.width;\r\n            const clip = radius == null\r\n                ? 'none'\r\n                : `circle(${radius * scale}px at ${this.ball.start_x * scale}px ${this.ball.start_y * scale}px)`;\r\n\r\n            canvas.style.webkitClipPath = clip;\r\n            canvas.style.clipPath = clip;\r\n            requestAnimationFrame(applyMask);\r\n        };\r\n        applyMask();\r\n    }\r\n\r\n    // ---- game state changes -------------------------------------------------------\r\n\r\n    restart() {\r\n        clearTimeout(this.winTimer); // cancel a pending jump to the score page\r\n        this.state = 'ready';\r\n        this.message = '';\r\n        this.elapsed = 0;\r\n        this.points = 0;\r\n        this.ball.reset();\r\n    }\r\n\r\n    die(reason) {\r\n        playSound();\r\n        this.state = 'dead';\r\n        this.points = 0;\r\n        this.ball.enabled = false; // freezes the ball\r\n        this.message = `${reason}\\nGame over - 0 points\\n(press R to retry)`;\r\n\r\n        // Give the player a moment to read the message, then open the score page.\r\n        // The state check skips this if they pressed R in the meantime.\r\n        this.dieTimer = setTimeout(() => {\r\n            if (this.state === 'dead') finishMinigame(this.points); // index.js: on to the next minigame\r\n        }, MAZE_WIN_DELAY_MS);\r\n    }\r\n\r\n    win() {\r\n        playSound();\r\n        this.state = 'won';\r\n        this.ball.enabled = false;\r\n\r\n        // Never negative, even if the last frame lands a hair past the time limit.\r\n        this.points = Math.max(0, Math.round(MAZE_MAX_POINTS * (1 - this.elapsed / MAZE_TIME_LIMIT)));\r\n        this.message = `Victory!\\nTime: ${this.elapsed.toFixed(2)}s  Points: ${this.points}\\n(R = play again, or wait to save your score)`;\r\n\r\n        // Give the player a moment to read the message, then open the score page.\r\n        // The state check skips this if they pressed R in the meantime.\r\n        this.winTimer = setTimeout(() => {\r\n            if (this.state === 'won') finishMinigame(this.points); // index.js: on to the next minigame\r\n        }, MAZE_WIN_DELAY_MS);\r\n    }\r\n\r\n    // Runs once per animation frame (called by PlatformBall's loop).\r\n    update() {\r\n        // Waiting for the first key press: the clock starts on the first move.\r\n        if (this.state === 'ready') {\r\n            if (this.ball.keys.size === 0) return;\r\n            this.state = 'playing';\r\n            this.startTime = performance.now();\r\n        }\r\n        if (this.state !== 'playing') return;\r\n\r\n        this.elapsed = (performance.now() - this.startTime) / 1000;\r\n\r\n        // Order matters: spikes beat the finish line, and both beat the timer.\r\n        if (this.spikes.touches(this.ball)) this.die(\"F you ';).\");\r\n        else if (this.finish.touches(this.ball)) this.win();\r\n        else if (this.elapsed >= MAZE_TIME_LIMIT) this.die(\"Dead-end, so bend-over!\");\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794399614691,
-      "updatedAt": 1796205572666
+      "updatedAt": 1796372885657
     },
     {
       "id": "mwc3fo6ga3k66b",
@@ -683,7 +683,7 @@
       "code": "class Spikes extends Zone {\r\n    constructor(canvasId, x, y, width, height) {\r\n        super(canvasId, x, y, width, height, 'Spikes');\r\n    }\r\n\r\n    paint() {\r\n        const { x, y, width, height } = this.bounds;\r\n        const count = Math.max(1, Math.round(width / 20));\r\n        const triangleWidth = width / count;\r\n\r\n        for (let i = 0; i < count; i++) {\r\n            const left = x + i * triangleWidth;\r\n            this.roughCanvas.polygon(\r\n                [[left, y + height], [left + triangleWidth / 2, y], [left + triangleWidth, y + height]],\r\n                { fill: 'red', fillStyle: 'solid', seed: this.seed + i }\r\n            );\r\n        }\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794400009000,
-      "updatedAt": 1796205572593
+      "updatedAt": 1796372885598
     },
     {
       "id": "mwc3fo70lx3xa1",
@@ -692,7 +692,7 @@
       "code": "class FinishLine extends Zone {\r\n    constructor(canvasId, x, y, width, height) {\r\n        super(canvasId, x, y, width, height, 'FinishLine');\r\n    }\r\n\r\n    paint() {\r\n        const { x, y, width, height } = this.bounds;\r\n        this.roughCanvas.rectangle(x, y, width, height, {\r\n            fill: 'gold', fillStyle: 'cross-hatch', seed: this.seed\r\n        });\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1794400009020,
-      "updatedAt": 1796205572622
+      "updatedAt": 1796372885621
     },
     {
       "id": "mwc3lkj81910yn",
@@ -1139,28 +1139,28 @@
       "id": "mwvui56up9dkev",
       "name": "getDifficultyName",
       "type": "js",
-      "code": "function getDifficultyName() {\n    const difficulty = gameSettings.difficulty;\n    if (difficulty <= 33) return 'easy';\n    if (difficulty <= 66) return 'normal';\n    return 'hard';\n}",
+      "code": "function getDifficultyName() {\r\n    const difficulty = gameSettings.difficulty;\r\n    if (difficulty <= 33) return 'easy';\r\n    if (difficulty <= 66) return 'normal';\r\n    return 'hard';\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331334,
-      "updatedAt": 1796128920635
+      "updatedAt": 1796372883738
     },
     {
       "id": "mwvui5fsba8ifp",
       "name": "playSound",
       "type": "js",
-      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\n    if (!gameSettings.sound) return;\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\n    new Audio(file).play().catch(() => { });\n}",
+      "code": "function playSound(file = '../api_lib/sounds/beep.mp3') {\r\n    if (!gameSettings.sound) return;\r\n    // play() returns a promise that fails if the browser blocks autoplay. Ignore that.\r\n    new Audio(file).play().catch(() => { });\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331656,
-      "updatedAt": 1796128920650
+      "updatedAt": 1796372883754
     },
     {
       "id": "mwvui5hhctd2di",
       "name": "setupOptions",
       "type": "js",
-      "code": "function setupOptions() {\n    const difficultySlider = document.getElementById('difficultyRange');\n    const brightnessSlider = document.getElementById('brightnessRange');\n    const soundSwitch = document.getElementById('soundSwitch');\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\n\n    // Load the settings saved last time, and show them on the controls.\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\n    Object.assign(gameSettings, saved);\n    difficultySlider.value = gameSettings.difficulty;\n    brightnessSlider.value = gameSettings.brightness;\n    soundSwitch.checked = gameSettings.sound;\n\n    // Runs once at start and again whenever any control changes.\n    const applySettings = () => {\n        // 1. Read the controls\n        gameSettings.difficulty = Number(difficultySlider.value);\n        gameSettings.brightness = Number(brightnessSlider.value);\n        gameSettings.sound = soundSwitch.checked;\n\n        // 2. Update the text next to each control\n        document.getElementById('difficultyLabel').textContent =\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\n\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\n\n        // 4. Remember the settings for next time\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\n    };\n\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\n        control.addEventListener('input', applySettings);\n    });\n    applySettings();\n}",
+      "code": "function setupOptions() {\r\n    const difficultySlider = document.getElementById('difficultyRange');\r\n    const brightnessSlider = document.getElementById('brightnessRange');\r\n    const soundSwitch = document.getElementById('soundSwitch');\r\n    if (!difficultySlider || !brightnessSlider || !soundSwitch) return;\r\n\r\n    // Load the settings saved last time, and show them on the controls.\r\n    const saved = JSON.parse(localStorage.getItem('gameSettings') || '{}');\r\n    Object.assign(gameSettings, saved);\r\n    difficultySlider.value = gameSettings.difficulty;\r\n    brightnessSlider.value = gameSettings.brightness;\r\n    soundSwitch.checked = gameSettings.sound;\r\n\r\n    // Runs once at start and again whenever any control changes.\r\n    const applySettings = () => {\r\n        // 1. Read the controls\r\n        gameSettings.difficulty = Number(difficultySlider.value);\r\n        gameSettings.brightness = Number(brightnessSlider.value);\r\n        gameSettings.sound = soundSwitch.checked;\r\n\r\n        // 2. Update the text next to each control\r\n        document.getElementById('difficultyLabel').textContent =\r\n            `${gameSettings.difficulty} (${getDifficultyName()})`;\r\n        document.getElementById('brightnessLabel').textContent = gameSettings.brightness;\r\n        document.getElementById('soundLabel').textContent = gameSettings.sound ? 'On' : 'Off';\r\n\r\n        // 3. Brightness: 50 = normal, 1 = very dark, 100 = twice as bright\r\n        document.querySelector('main').style.filter = `brightness(${gameSettings.brightness / 50})`;\r\n\r\n        // 4. Remember the settings for next time\r\n        localStorage.setItem('gameSettings', JSON.stringify(gameSettings));\r\n    };\r\n\r\n    [difficultySlider, brightnessSlider, soundSwitch].forEach(control => {\r\n        control.addEventListener('input', applySettings);\r\n    });\r\n    applySettings();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594331717,
-      "updatedAt": 1796128920717
+      "updatedAt": 1796372883871
     },
     {
       "id": "mwvumzh79pim6r",
@@ -1169,7 +1169,7 @@
       "code": "function cleanPlayerName(rawName) {\r\n    return String(rawName ?? '')\r\n        .replace(/[\\u0000-\\u001f\\u007f]/g, '') // remove invisible control characters\r\n        .replace(/\\s+/g, ' ')                   // many spaces/tabs -> a single space\r\n        .trim()\r\n        .slice(0, SCORE_NAME_MAX_LENGTH)\r\n        .trim();                                // cutting may leave a trailing space\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594557211,
-      "updatedAt": 1796205071733
+      "updatedAt": 1796372886650
     },
     {
       "id": "mwvumzhtn5yzbm",
@@ -1178,7 +1178,7 @@
       "code": "function isValidScore(points) {\r\n    const bestRun = MAZE_MAX_POINTS                              // maze.js\r\n        + HOLES_AMOUNT * FILL_HOLES_POINTS_PER_HOLE              // fillholes.js\r\n        + SEB_COUNT * SEB_POINTS_PER_KILL;                       // SebShooter.js\r\n    return Number.isInteger(points) && points >= 0 && points <= bestRun;\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594557233,
-      "updatedAt": 1796205071764
+      "updatedAt": 1796372886670
     },
     {
       "id": "mwvumzigs70jcy",
@@ -1187,7 +1187,7 @@
       "code": "class ScoreStore {\r\n    constructor(collectionName) {\r\n        this.firebase = null;\r\n        this.available = false;\r\n\r\n        // `new Firebase(...)` throws if the Firebase scripts did not load,\r\n        // so we catch it and simply mark scores as unavailable.\r\n        try {\r\n            this.firebase = new Firebase(collectionName);\r\n            this.available = true;\r\n        } catch (error) {\r\n            console.warn('Firebase is not available - scores are switched off.', error);\r\n        }\r\n    }\r\n\r\n    // Saves one score. Resolves with { id, queued }:\r\n    //   id      the Firestore document id of the new score (null if still waiting)\r\n    //   queued  true if the server did not answer in time. Firestore keeps the\r\n    //           write and uploads it as soon as the connection is back.\r\n    // Rejects if Firestore refuses the write (for example \"permission-denied\").\r\n    async submit(name, points) {\r\n        if (!this.available) throw new Error('Scores are not available.');\r\n\r\n        const write = this.firebase.save(name, points);\r\n        write.catch(error => console.warn('Saving the score failed.', error)); // avoids \"unhandled rejection\" if the timeout wins\r\n\r\n        const timeout = new Promise(resolve => setTimeout(() => resolve(null), SCORE_SAVE_TIMEOUT_MS));\r\n        const reference = await Promise.race([write, timeout]);\r\n\r\n        return reference ? { id: reference.id, queued: false } : { id: null, queued: true };\r\n    }\r\n\r\n    // Calls onChange(listOfScores) now and again every time the top scores change.\r\n    // Each score looks like { id, name, points, timestamp }, best score first.\r\n    // Returns a function that stops listening.\r\n    watchTop(limit, onChange, onError) {\r\n        if (!this.available) return () => { };\r\n        return this.firebase.listen(onChange, limit, 'points', 'desc', onError);\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1795594557256,
-      "updatedAt": 1796205071787
+      "updatedAt": 1796372886683
     },
     {
       "id": "mwvumzl5qn31qa",
@@ -1196,7 +1196,7 @@
       "code": "class ScorePage {\r\n    constructor(store) {\r\n        this.store = store;\r\n\r\n        // What the page currently knows\r\n        this.points = null;        // score of the run that just ended (null = only browsing)\r\n        this.hasSaved = false;     // true once that score has been saved\r\n        this.isSaving = false;     // true while we wait for Firebase\r\n        this.lastSavedId = null;   // lets us highlight the player's own row\r\n        this.latestScores = [];    // newest list received from Firebase\r\n        this.listProblem = null;   // text to show instead of the list when loading failed\r\n\r\n        // The HTML elements we control (see page7 in index.html)\r\n        this.page = document.getElementById('page7');\r\n        this.summary = document.getElementById('scoreSummary');\r\n        this.nameInput = document.getElementById('playerName');\r\n        this.status = document.getElementById('scoreStatus');\r\n        this.list = document.getElementById('scoreList');\r\n\r\n        this.buildButtons();\r\n        this.restoreSavedName();\r\n        this.listenForEnterKey();\r\n        this.listenForScores();\r\n    }\r\n\r\n    // ---- setup --------------------------------------------------------------\r\n\r\n    // The three buttons are drawn on small canvases, like the other menus.\r\n    buildButtons() {\r\n        this.saveButton = new SketchButton('saveScoreCanvas', 'Save', 'gold',\r\n            () => this.save(), 10, 10, 140, 60);\r\n\r\n        this.playButton = new SketchButton('scoreNavCanvas', 'Play again', 'lightgreen',\r\n            () => this.playAgain(), 15, 10, 175, 70);\r\n\r\n        this.menuButton = new SketchButton('scoreNavCanvas', 'Main menu', 'orange',\r\n            () => shiftPage('#page1'), 210, 10, 175, 70);\r\n    }\r\n\r\n    // Pre-fills the name box with the name used last time on this computer.\r\n    restoreSavedName() {\r\n        this.nameInput.value = localStorage.getItem(SCORE_NAME_STORAGE_KEY) || '';\r\n    }\r\n\r\n    // Pressing Enter in the name box works like pressing Save.\r\n    listenForEnterKey() {\r\n        this.nameInput.addEventListener('keydown', event => {\r\n            if (event.key === 'Enter') this.save();\r\n        });\r\n    }\r\n\r\n    // Starts the live connection to Firebase. From now on `renderList` runs\r\n    // every time somebody (in any browser) saves a new top score.\r\n    listenForScores() {\r\n        if (!this.store.available) {\r\n            this.listProblem = 'Scores are offline right now.';\r\n            this.renderList([]);\r\n            return;\r\n        }\r\n        this.store.watchTop(\r\n            SCORE_LIST_SIZE,\r\n            scores => {\r\n                this.listProblem = null; // loading works (again)\r\n                this.latestScores = scores;\r\n                this.renderList(scores);\r\n            },\r\n            error => {\r\n                console.error('Could not load the scores.', error);\r\n                this.listProblem = \"Couldn't load the scores.\";\r\n                this.renderList([]);\r\n            }\r\n        );\r\n    }\r\n\r\n    // ---- the two ways of opening the page -------------------------------------\r\n\r\n    // After a win: show the points, the name box and the Save button.\r\n    showResult(points) {\r\n        this.points = points;\r\n        this.hasSaved = false;\r\n        this.lastSavedId = null;\r\n\r\n        this.page.classList.add('has-result');\r\n        this.summary.textContent = `You finished with ${points} points! Add your name to the board:`;\r\n        this.setStatus('');\r\n        this.setButtonLabel(this.saveButton, 'Save');\r\n        this.setButtonLabel(this.playButton, 'Play again');\r\n        this.renderList(this.latestScores);\r\n    }\r\n\r\n    // From the main menu: just the leaderboard, no name box.\r\n    showBoardOnly() {\r\n        this.points = null;\r\n        this.lastSavedId = null;\r\n\r\n        this.page.classList.remove('has-result');\r\n        this.summary.textContent = 'The best escapes so far:';\r\n        this.setStatus('');\r\n        this.setButtonLabel(this.playButton, 'Play');\r\n        this.renderList(this.latestScores);\r\n    }\r\n\r\n    // ---- saving ---------------------------------------------------------------\r\n\r\n    async save() {\r\n        // Nothing to save when only browsing, or when this score is already saved.\r\n        if (this.points === null || this.hasSaved || this.isSaving) return;\r\n\r\n        if (!this.store.available) {\r\n            this.setStatus('Scores are offline, so this one cannot be saved.', 'error');\r\n            return;\r\n        }\r\n\r\n        const name = cleanPlayerName(this.nameInput.value);\r\n        if (!name) {\r\n            this.setStatus('Type a name first!', 'error');\r\n            this.nameInput.focus({ preventScroll: true });\r\n            return;\r\n        }\r\n\r\n        if (!isValidScore(this.points)) {\r\n            this.setStatus(\"That score doesn't look right, so it was not saved.\", 'error');\r\n            return;\r\n        }\r\n\r\n        this.isSaving = true;\r\n        this.setStatus('Saving...');\r\n\r\n        try {\r\n            const result = await this.store.submit(name, this.points);\r\n\r\n            this.hasSaved = true;\r\n            this.lastSavedId = result.id;\r\n            this.nameInput.value = name; // show the tidied-up name that was really saved\r\n            localStorage.setItem(SCORE_NAME_STORAGE_KEY, name);\r\n\r\n            this.setButtonLabel(this.saveButton, 'Saved!');\r\n            this.setStatus(\r\n                result.queued\r\n                    ? 'No answer yet - your score will upload when you are back online.'\r\n                    : 'Score saved!',\r\n                'ok'\r\n            );\r\n            this.renderList(this.latestScores); // redraw so the new row gets highlighted\r\n        } catch (error) {\r\n            console.error('Could not save the score.', error);\r\n            this.setStatus(\"Couldn't save your score. Try again!\", 'error');\r\n        } finally {\r\n            this.isSaving = false;\r\n        }\r\n    }\r\n\r\n    // ---- navigation -----------------------------------------------------------\r\n\r\n    playAgain() {\r\n        startRun(); // index.js: a new shuffled run of all the minigames\r\n    }\r\n\r\n    // ---- drawing the page -------------------------------------------------------\r\n\r\n    // Changes the text on a SketchButton and redraws it.\r\n    setButtonLabel(button, label) {\r\n        button.label = label;\r\n        button.redraw();\r\n    }\r\n\r\n    // Shows a line of feedback under the name box.\r\n    // kind: '' (normal), 'ok' (green) or 'error' (red) - styled in index.css.\r\n    setStatus(text, kind = '') {\r\n        this.status.textContent = text;\r\n        this.status.className = `score-status ${kind}`.trim();\r\n    }\r\n\r\n    // Replaces the whole leaderboard with a single message line.\r\n    showListMessage(text) {\r\n        this.list.replaceChildren();\r\n        const item = document.createElement('li');\r\n        item.className = 'score-message';\r\n        item.textContent = text;\r\n        this.list.appendChild(item);\r\n    }\r\n\r\n    // Rebuilds the leaderboard rows from a list of scores\r\n    // (or shows the reason why there is no list).\r\n    renderList(scores) {\r\n        if (this.listProblem) {\r\n            this.showListMessage(this.listProblem);\r\n            return;\r\n        }\r\n        if (!scores.length) {\r\n            this.showListMessage('No scores yet - be the first!');\r\n            return;\r\n        }\r\n        this.list.replaceChildren(\r\n            ...scores.map((score, index) => this.buildRow(score, index + 1))\r\n        );\r\n    }\r\n\r\n    // Builds one <li> row: rank, name and points.\r\n    // textContent (not innerHTML) is used on purpose: names come from the\r\n    // database, and this way nobody can sneak HTML into the page.\r\n    buildRow(score, rank) {\r\n        const row = document.createElement('li');\r\n        row.className = 'score-row';\r\n        if (score.id && score.id === this.lastSavedId) row.classList.add('mine');\r\n\r\n        const rankCell = document.createElement('span');\r\n        rankCell.className = 'score-rank';\r\n        rankCell.textContent = `#${rank}`;\r\n\r\n        const nameCell = document.createElement('span');\r\n        nameCell.className = 'score-name';\r\n        nameCell.textContent = String(score.name ?? '???');\r\n\r\n        const pointsCell = document.createElement('span');\r\n        pointsCell.className = 'score-points';\r\n        pointsCell.textContent = Number(score.points) || 0;\r\n\r\n        row.append(rankCell, nameCell, pointsCell);\r\n        return row;\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1795594557353,
-      "updatedAt": 1796205071807
+      "updatedAt": 1796372886711
     },
     {
       "id": "mwvumzlsiqnn6h",
@@ -1205,7 +1205,7 @@
       "code": "function setupScores() {\r\n    scorePage = new ScorePage(new ScoreStore(SCORE_COLLECTION));\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594557376,
-      "updatedAt": 1796205071822
+      "updatedAt": 1796372886736
     },
     {
       "id": "mwvumzmqsn6jro",
@@ -1214,7 +1214,7 @@
       "code": "function openScorePageWithResult(points) {\r\n    if (!scorePage) return;\r\n    scorePage.showResult(points);\r\n    shiftPage('#page7');\r\n    // Wait for the slide to finish, then put the cursor in the name box.\r\n    // (preventScroll stops the browser from scrolling the half-hidden page.)\r\n    setTimeout(() => scorePage.nameInput.focus({ preventScroll: true }), SCORE_OPEN_DELAY_MS);\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594557410,
-      "updatedAt": 1796205071848
+      "updatedAt": 1796372886759
     },
     {
       "id": "mwvumzqkcn32j0",
@@ -1223,7 +1223,7 @@
       "code": "function openScoreBoard() {\r\n    if (!scorePage) return;\r\n    scorePage.showBoardOnly();\r\n    shiftPage('#page7');\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1795594557548,
-      "updatedAt": 1796205071864
+      "updatedAt": 1796372886773
     },
     {
       "id": "mwvv11k7at9rwa",
@@ -1238,19 +1238,19 @@
       "id": "mx4mxrn9o541s4",
       "name": "preload",
       "type": "js",
-      "code": "function preload(){\n    gun = loadImage(\"./assest/Gun.png\");\n    sebs = loadImage(\"./assest/Sebman.png\");\n    explosion = loadImage(\"./assest/explotion-explode.gif\");\n}",
+      "code": "function preload(){\r\n    gun = loadImage(\"./assest/Gun.png\");\r\n    sebs = loadImage(\"./assest/Sebman.png\");\r\n    explosion = loadImage(\"./assest/explotion-explode.gif\");\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796125818933,
-      "updatedAt": 1796128920674
+      "updatedAt": 1796372883768
     },
     {
       "id": "mx4mxrnrauoq3m",
       "name": "Sebsetup",
       "type": "js",
-      "code": "function Sebsetup() {\r\n    sebShooterGame = new SebShooterGame('SebShooter');\r\n}\r",
+      "code": "function Sebsetup(){\r\n  shotsH = document.getElementById(\"shotsH\");\r\n  sebShooterGame = new SebShooterGame('SebShooter');\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796125818951,
-      "updatedAt": 1796203562948
+      "updatedAt": 1796372883790
     },
     {
       "id": "mx4n7eo2ms8rxg",
@@ -1526,10 +1526,10 @@
       "id": "mx4nbhqvauzegw",
       "name": "Sebreset",
       "type": "js",
-      "code": "function Sebreset() {\r\n    if (sebShooterGame) sebShooterGame.restart();\r\n}\r",
+      "code": "function Sebreset(){\r\n  if (sebShooterGame) sebShooterGame.restart();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796126459287,
-      "updatedAt": 1796203562962
+      "updatedAt": 1796372883826
     },
     {
       "id": "mx4nbhsla9nwy7",
@@ -1538,7 +1538,7 @@
       "code": "function startRun() {\r\n    rowOfGames = shuffle(['4', '5', '6']); // shuffle() is a p5.js function\r\n    runScore = 0;\r\n    openNextMinigame();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796126459349,
-      "updatedAt": 1796127049395
+      "updatedAt": 1796372883891
     },
     {
       "id": "mx4nbht6t7a9j1",
@@ -1547,7 +1547,7 @@
       "code": "function finishMinigame(points = 0) {\r\n    runScore += points;\r\n    rowOfGames.shift();\r\n    openNextMinigame();\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796126459370,
-      "updatedAt": 1796127049412
+      "updatedAt": 1796372883908
     },
     {
       "id": "mx4nbhu5ik9z2l",
@@ -1556,7 +1556,7 @@
       "code": "function openNextMinigame() {\r\n    document.getElementById('page2').classList.remove('hidden'); // window.onload hid it\r\n    shiftPage('#page2');\r\n\r\n    setTimeout(() => {\r\n        if (rowOfGames.length === 0) {\r\n            openFinalPage();\r\n            return;\r\n        }\r\n        const pageNumber = rowOfGames[0];\r\n        if (pageNumber === '4') mazeGame.restart();       // maze.js\r\n        if (pageNumber === '5') fillHolesGame.restart();  // fillholes.js\r\n        if (pageNumber === '6') Sebreset();               // above\r\n        shiftPage('#page' + pageNumber);\r\n    }, LOAD_SCREEN_MS);\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796126459405,
-      "updatedAt": 1796127049431
+      "updatedAt": 1796372883923
     },
     {
       "id": "mx4nbhuwhw83nu",
@@ -1565,7 +1565,7 @@
       "code": "function openFinalPage() {\r\n    document.getElementById('finalScore').textContent = `Total score: ${runScore} points`;\r\n    shiftPage('#page8');\r\n}\r",
       "description": "Extracted function from file",
       "createdAt": 1796126459432,
-      "updatedAt": 1796127049447
+      "updatedAt": 1796372883941
     },
     {
       "id": "mx4ng2pdrn0t79",
@@ -1610,7 +1610,7 @@
       "code": "class MazeGuide extends CanvasItem {\r\n    static layer = 4;\r\n\r\n    constructor(canvasId, game) {\r\n        super(canvasId, 'MazeGuide');\r\n        this.game = game;\r\n    }\r\n\r\n    bindEvents() {}\r\n\r\n    paint() {\r\n        if (!['ready', 'playing'].includes(this.game.state)) return;\r\n\r\n        const { context } = this;\r\n        context.save();\r\n        context.fillStyle = 'rgba(0, 0, 0, 0.85)';\r\n\r\n        if (this.game.state === 'ready') {\r\n            context.fillRect(24, 24, 510, 104);\r\n            context.fillStyle = 'white';\r\n            context.font = '24px \"Cabin Sketch\", cursive, sans-serif';\r\n            context.textAlign = 'left';\r\n            context.textBaseline = 'middle';\r\n            context.fillText('Start at the orange ball', 44, 46);\r\n            context.fillText('Move: A / D or Left / Right', 44, 77);\r\n            context.fillText('Jump: W / Up / Space', 44, 108);\r\n\r\n            context.fillStyle = 'rgba(0, 0, 0, 0.85)';\r\n            context.fillRect(420, 827, 160, 36);\r\n            context.fillStyle = 'white';\r\n            context.font = '24px \"Cabin Sketch\", cursive, sans-serif';\r\n            context.textAlign = 'center';\r\n            context.fillText('START HERE', 500, 845);\r\n\r\n            context.lineCap = 'round';\r\n            context.lineJoin = 'round';\r\n            context.beginPath();\r\n            context.moveTo(500, 868);\r\n            context.lineTo(500, 908);\r\n            context.lineTo(490, 897);\r\n            context.moveTo(500, 908);\r\n            context.lineTo(510, 897);\r\n            context.strokeStyle = 'black';\r\n            context.lineWidth = 8;\r\n            context.stroke();\r\n            context.strokeStyle = 'white';\r\n            context.lineWidth = 3;\r\n            context.stroke();\r\n        } else {\r\n            context.fillRect(24, 24, 220, 56);\r\n            context.fillStyle = 'white';\r\n            context.font = '24px \"Cabin Sketch\", cursive, sans-serif';\r\n            context.textAlign = 'left';\r\n            context.textBaseline = 'middle';\r\n            context.fillText(`Time: ${Math.max(0, MAZE_TIME_LIMIT - this.game.elapsed).toFixed(1)}`, 44, 52);\r\n        }\r\n\r\n        context.restore();\r\n    }\r\n}\r",
       "description": "Extracted class from file",
       "createdAt": 1796202346404,
-      "updatedAt": 1796205572647
+      "updatedAt": 1796372885639
     },
     {
       "id": "mx5ya4r24umzbm",
